@@ -250,7 +250,22 @@
         if (this.appState === 'playing') {
           this.pauseGame();
         } else if (this.appState === 'paused') {
-          this.resumeGame();
+          if (!this.ui.screens.settings.classList.contains('hidden')) {
+            this.ui.showScreen('pause');
+          } else {
+            this.resumeGame();
+          }
+        } else if (this.appState === 'cinematic') {
+          this.finishCinematic();
+        } else if (this.appState === 'briefing' || this.appState === 'menu') {
+          this.ui.showMainMenu();
+          this.appState = 'menu';
+        }
+      }
+
+      if (this.input.wasPressed('Enter')) {
+        if (this.appState === 'briefing') {
+          this.startLevel(this.briefedLevelId);
         }
       }
 
