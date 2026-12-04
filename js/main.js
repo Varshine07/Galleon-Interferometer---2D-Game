@@ -20,6 +20,7 @@
       this.cinematic = new GG.CinematicController(this.artwork, this.audio);
 
       this.menuParticles = new GG.AmbientParticles(42);
+      this.state = new GG.GameStateManager();
       this.appState = 'boot'; // 'cinematic' | 'menu' | 'briefing' | 'playing' | 'paused' | 'victory' | 'gameover'
 
       this.currentLevelId = 1;
@@ -112,6 +113,8 @@
       if (!def) return;
 
       this.currentLevelId = levelId;
+      this.state.currentLevelId = levelId;
+      this.state.resetLevelMetrics();
       this.level = GG.createLevelInstance(levelId);
       this.player = new GG.PlayerController(def.spawn.x, def.spawn.y);
       this.particles = new GG.AmbientParticles(46);
@@ -332,28 +335,13 @@
       this.prevAnyClash = this.waveSolution.anyClash;
 
       // 7. Stability meter & Exit unlock
-      if (this.waveSolution.allCancelled || this.level.stabilizerActivated) {
-        this.cancelHoldTimer += dt;
-        this.stability = Math.min(100, this.stability + this.level.recoveryRate * dt);
-        if (this.level.stabilizer) {
-          this.exitUnlocked = Boolean(this.level.stabilizerActivated);
-        } else if (this.cancelHoldTimer >= GG.CONFIG.WAVE.stabilizeHoldSeconds) {
-          this.exitUnlocked = true;
-        }
-      } else {
-        this.cancelHoldTimer = 0;
-        this.exitUnlocked = false;
-        const clashMult = this.waveSolution.anyClash ? this.level.clashDrainMultiplier : 1.0;
-        const drain =
-          this.level.stabilityDrainRate *
-          Math.max(0.35, this.waveSolution.maxInstability) *
-          clashMult;
-        this.stability = Math.max(0, this.stability - drain * dt);
-
-        if (this.stability <= 0) {
-          this._triggerGameOver('Interferometer resonance collapsed! Destructive ripples overwhelmed the hull.');
-          return;
-        }
+      const collapsed = this.state.updateStability(this.level, this.waveSolution, dt);
+      this.stability = this.state.stability;
+      this.cancelHoldTimer = this.state.cancelHoldTimer;
+      this.exitUnlocked = this.state.exitUnlocked;
+      if (collapsed) {
+        this._triggerGameOver('Interferometer resonance collapsed! Destructive ripples overwhelmed the hull.');
+        return;
       }
 
       // 8. Cannon Ballast update & collision check
@@ -377,7 +365,9 @@
         ? { prompt: this.transientNotice }
         : this.nearTarget;
 
-      const tutStep = this.level.hasTutorial ? this._computeTutorialStep() : null;
+      const tutStep = this.level.hasTutorial
+        ? this.state.computeTutorialStep(this.level, this.player, this.waveSolution)
+        : null;
       this.ui.updateHUD({
         stability: this.stability,
         waveSolution: this.waveSolution,
@@ -500,62 +490,6 @@
     _setNotice(text) {
       this.transientNotice = text;
       this.transientNoticeTimer = 2.0;
-    }
-
-    _computeTutorialStep() {
-      const s1 = this.level.splitters[0];
-      const m1 = this.level.mirrors[0];
-      const m2 = this.level.mirrors[1];
-      const m1Aligned = m1.angleDeg % 180 === 135;
-      const m2Aligned = m2.angleDeg % 180 === 135;
-      const splitActive = s1.modeIndex > 0;
-      const antiActive = s1.modes[s1.modeIndex].type === 'anti';
-
-      let step = 1;
-      if (this.waveSolution.allCancelled && this.exitUnlocked) {
-        step = 11;
-        if (this.player.x > 1030) step = 12;
-      } else if (antiActive && m1Aligned && !m2Aligned) {
-        step = this.player.x > 610 ? 10 : 9;
-      } else if (splitActive && m1Aligned && !antiActive) {
-        step = 8;
-      } else if (splitActive && m1.toggleAppliedOnce && !m1Aligned) {
-        step = 7;
-      } else if (splitActive && this.player.x >= 460 && !m1Aligned) {
-        step = 6;
-      } else if (splitActive && !m1Aligned) {
-        step = 5;
-      } else if (this.player.x >= 340 && !splitActive) {
-        step = 4;
-      } else if (this.player.x >= 250) {
-        step = 3;
-      } else if (this.player.x >= 145) {
-        step = 2;
-      }
-
-      if (m1.angleDeg !== 45) m1.toggleAppliedOnce = true;
-      this.maxTutorialStep = Math.max(this.maxTutorialStep, step);
-
-      const messages = {
-        1: 'Welcome, Salvager. Use [A] / [D] to walk right into the cargo hold.',
-        2: 'Ahead is the Wave Emitter firing an unstable cyan ripple down the channel.',
-        3: 'Approach Wave-Splitter S1 at the brass prism stand.',
-        4: 'Press [Q] (or click S1) to shift Splitter S1 and divide the beam into two paths.',
-        5: 'Step right to Switch SW1 to control overhead Mirror M1.',
-        6: 'Press [E] at SW1: each toggle rotates M1 by exactly 45°. Rotate M1 to 135°.',
-        7: 'Watch the upper cyan wave bounce right into Channel A! Finish aligning M1 to 135°.',
-        8: 'Now shift S1 ([Q]) to ANTI-PHASE (0° / 180°) so the two wave arms have opposite phases.',
-        9: 'Danger ahead! Watch the Cannon Ballast rail—press [Space] inside COVER to hide during red surges.',
-        10: 'Time your move to Switch SW2 and press [E] until Mirror M2 reaches 135°.',
-        11: 'Opposing phases (0° + 180°) cancelled the ripple to 0%! The Exit Hatch is open.',
-        12: 'Walk right to the glowing Exit Hatch and press [E] to complete The Silent Hold!',
-      };
-
-      const activeDisplay = Math.min(12, Math.max(step, step === 11 || step === 12 ? step : step));
-      return {
-        pill: `TUTORIAL ${activeDisplay}/12`,
-        text: messages[activeDisplay],
-      };
     }
 
     _triggerVictory() {
