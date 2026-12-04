@@ -48,8 +48,6 @@ const skipDomOnly = new Set([
   'js/inputManager.js',
   'js/uiManager.js',
   'js/main.js',
-  'js/assetLoader.js',
-  'js/hud.js',
 ]);
 
 for (const relPath of scriptMatches) {
@@ -57,6 +55,16 @@ for (const relPath of scriptMatches) {
   const code = fs.readFileSync(path.join(ROOT, relPath), 'utf8');
   vm.runInContext(code, sandbox, { filename: relPath });
 }
+
+// Verify all SVG asset files referenced in ASSET_MANIFEST exist on disk
+assert(sandbox.GalleonGame.ASSET_MANIFEST, 'ASSET_MANIFEST should be loaded');
+for (const [key, relAsset] of Object.entries(sandbox.GalleonGame.ASSET_MANIFEST)) {
+  const fullAsset = path.join(ROOT, relAsset);
+  assert(fs.existsSync(fullAsset), `Missing asset for key "${key}": ${relAsset}`);
+  const svgText = fs.readFileSync(fullAsset, 'utf8');
+  assert(svgText.includes('<svg') && svgText.includes('</svg>'), `Invalid SVG asset: ${relAsset}`);
+}
+console.log(`✓ Verified all ${Object.keys(sandbox.GalleonGame.ASSET_MANIFEST).length} SVG assets on disk`);
 
 const GG = sandbox.GalleonGame;
 const solver = new GG.WavePhysicsSolver();
@@ -182,14 +190,42 @@ p1.crouching = true;
 p1.hidden = p1.crouching && l1.hideAlcoves.some((a) => GG.rectsOverlap(p1.getHitbox(), a));
 assert.strictEqual(b1.checkPlayerHit(p1), false);
 
-// Full 1->5 Progression & persistence
+// Full 1->5 Progression, Ranks, & persistence
 const save = new GG.SaveManager();
 for (let id = 1; id <= 5; id++) {
   assert.strictEqual(save.isLevelUnlocked(id), true);
-  save.recordLevelCompletion(id, 42 + id, 95 - id);
+  const rec = save.recordLevelCompletion(id, 42 + id, 95 - id);
+  assert.strictEqual(rec.rank, 'Gold');
 }
 const reloaded = new GG.SaveManager();
 for (let id = 1; id <= 5; id++) {
   assert.strictEqual(reloaded.isLevelCompleted(id), true);
+  assert.strictEqual(reloaded.getBestRank(id), 'Gold');
 }
-console.log('✓ Verified ballast stealth protection and 1→5 localStorage persistence');
+reloaded.markIntroCompleted();
+reloaded.resetProgressKeepSettings();
+assert.strictEqual(reloaded.isIntroCompleted(), true);
+assert.strictEqual(reloaded.isLevelUnlocked(1), true);
+assert.strictEqual(reloaded.isLevelUnlocked(2), false);
+
+// GameStateManager stability collapse + Level 1 tutorial + InterferometerController 45° checks
+const gs = new GG.GameStateManager();
+const inter = new GG.InterferometerController();
+const l1Test = GG.createLevelInstance(1);
+const sw1 = l1Test.switches[0];
+const m1Start = l1Test.mirrors[0].angleDeg;
+const m1Next = inter.toggleSwitch(sw1, l1Test, null, null, null);
+assert.strictEqual(m1Next, (m1Start + 45) % 360);
+inter.updateEnginePulse(l3, 4.7, null);
+assert.strictEqual(l3.enginePulse.currentShiftDeg, 180);
+
+const unstable = { allCancelled: false, anyClash: true, maxInstability: 1.0 };
+let collapsed = false;
+for (let i = 0; i < 60; i++) {
+  if (gs.updateStability(l1Test, unstable, 1.0)) {
+    collapsed = true;
+    break;
+  }
+}
+assert.strictEqual(collapsed, true, 'Unstable clash must eventually collapse stability to 0%');
+console.log('✓ Verified ranks, reset-progress safety, 45° switch delta, pulse timer, and collapse');
