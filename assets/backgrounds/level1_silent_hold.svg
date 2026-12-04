@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <linearGradient id="water1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#092B3D"/>
+      <stop offset="50%" stop-color="#0C2D3D"/>
+      <stop offset="100%" stop-color="#04111C"/>
+    </linearGradient>
+    <linearGradient id="win1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#68E4E0" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#071B2B" stop-opacity="0.04"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#water1)"/>
+  <g fill="url(#win1)" stroke="#183747" stroke-width="6">
+    <path d="M65 380 V195 A55 55 0 0 1 175 195 V380 Z"/>
+    <path d="M325 380 V195 A55 55 0 0 1 435 195 V380 Z"/>
+    <path d="M585 380 V195 A55 55 0 0 1 695 195 V380 Z"/>
+    <path d="M845 380 V195 A55 55 0 0 1 955 195 V380 Z"/>
+    <path d="M1105 380 V195 A55 55 0 0 1 1215 195 V380 Z"/>
+  </g>
+  <g fill="#22150D" fill-opacity="0.86" stroke="#5C3D23" stroke-opacity="0.45" stroke-width="2">
+    <rect x="56" y="0" width="28" height="600"/>
+    <rect x="246" y="0" width="28" height="600"/>
+    <rect x="436" y="0" width="28" height="600"/>
+    <rect x="626" y="0" width="28" height="600"/>
+    <rect x="816" y="0" width="28" height="600"/>
+    <rect x="1006" y="0" width="28" height="600"/>
+    <rect x="1196" y="0" width="28" height="600"/>
+  </g>
+  <rect x="0" y="0" width="1280" height="48" fill="#372517"/>
+  <rect x="0" y="575" width="1280" height="38" fill="#372517"/>
+  <rect x="0" y="613" width="1280" height="107" fill="#071521"/>
+</svg>
