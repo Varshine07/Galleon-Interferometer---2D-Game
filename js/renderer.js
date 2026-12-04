@@ -309,6 +309,19 @@
           ctx.fillStyle = isInverted ? '#8AD2FF' : '#68E4E0';
           ctx.fillText(`${Math.round(seg.phaseDeg)}°`, mx, my + 2);
         }
+
+        // Visual hull leak flare whenever a misrouted branch strikes a wall
+        if (seg.hitKind === 'wall') {
+          const flareR = 9 + Math.sin(time * 14) * 3;
+          ctx.fillStyle = 'rgba(231, 163, 59, 0.38)';
+          ctx.beginPath();
+          ctx.arc(seg.x2, seg.y2, flareR * 1.6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#E7A33B';
+          ctx.beginPath();
+          ctx.arc(seg.x2, seg.y2, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
       ctx.restore();
     }
