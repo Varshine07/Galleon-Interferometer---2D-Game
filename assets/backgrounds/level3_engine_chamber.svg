@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <linearGradient id="water3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#061D2C"/>
+      <stop offset="55%" stop-color="#092638"/>
+      <stop offset="100%" stop-color="#030E17"/>
+    </linearGradient>
+    <linearGradient id="pipe3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#C4815E"/>
+      <stop offset="50%" stop-color="#87583F"/>
+      <stop offset="100%" stop-color="#4D2D1E"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#water3)"/>
+  <g fill="#182C38" stroke="#385869" stroke-width="2">
+    <rect x="68" y="36" width="44" height="575"/>
+    <rect x="423" y="36" width="44" height="575"/>
+    <rect x="813" y="36" width="44" height="575"/>
+    <rect x="1168" y="36" width="44" height="575"/>
+  </g>
+  <g fill="url(#pipe3)">
+    <rect x="0" y="54" width="1280" height="16"/>
+    <rect x="0" y="230" width="1280" height="16"/>
+    <rect x="0" y="430" width="1280" height="16"/>
+  </g>
+  <rect x="0" y="0" width="1280" height="40" fill="#372517"/>
+  <rect x="0" y="605" width="1280" height="36" fill="#372517"/>
+  <rect x="0" y="641" width="1280" height="79" fill="#04101A"/>
+</svg>
