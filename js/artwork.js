@@ -1328,6 +1328,20 @@
         ctx.beginPath();
         ctx.arc(x, y - 10, 74 + Math.sin(time * 2.5) * 4, 0, Math.PI * 2);
         ctx.stroke();
+
+        // Harmonic balance rays linking the restored core to West, East, and Abyssal chambers
+        ctx.strokeStyle = 'rgba(182, 255, 255, 0.45)';
+        ctx.lineWidth = 3;
+        [
+          [515, 290],
+          [765, 290],
+          [640, 470],
+        ].forEach(([tx, ty]) => {
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(tx, ty);
+          ctx.stroke();
+        });
       }
       ctx.restore();
     }
