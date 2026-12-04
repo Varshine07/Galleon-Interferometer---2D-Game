@@ -865,6 +865,29 @@
         ctx.stroke();
       }
 
+      if (isHighlighted) {
+        // Show +45 degree preview guide arc and dashed target line
+        const curRad = (angleDeg * Math.PI) / 180;
+        const nextRad = ((angleDeg + 45) * Math.PI) / 180;
+        ctx.strokeStyle = 'rgba(226, 184, 112, 0.72)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(x, y, 37, curRad, nextRad);
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(nextRad);
+        ctx.strokeStyle = 'rgba(104, 228, 224, 0.45)';
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(-24, 0);
+        ctx.lineTo(24, 0);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+
       // Rotating mirror assembly
       ctx.save();
       ctx.translate(x, y);
