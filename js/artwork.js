@@ -998,17 +998,21 @@
       ctx.arc(x, y, 25, 0, Math.PI * 2);
       ctx.fill();
 
-      // Inner wave core visualization
+      // Inner wave core visualization + live phase oscilloscope line
       if (cancelled) {
         ctx.strokeStyle = '#68E4E0';
         ctx.lineWidth = 2.5;
         ctx.beginPath();
         ctx.arc(x, y, 16 + Math.sin(time * 4) * 1.5, 0, Math.PI * 2);
         ctx.stroke();
-        ctx.fillStyle = '#B7FFFF';
+
+        // Flat zero-amplitude wave line representing cancellation
+        ctx.strokeStyle = '#B7FFFF';
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(x, y, 7, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(x - 16, y);
+        ctx.lineTo(x + 16, y);
+        ctx.stroke();
       } else {
         // Turbulent jagged core proportional to residual amplitude
         const amp = result ? Math.min(1, result.residualAmp) : 0.8;
@@ -1023,6 +1027,17 @@
           else ctx.lineTo(px, py);
         }
         ctx.closePath();
+        ctx.stroke();
+
+        // Oscillating residual waveform inside chamber
+        ctx.strokeStyle = clash ? '#FFA1A1' : '#FFE09B';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (let dx = -16; dx <= 16; dx += 4) {
+          const wy = y + Math.sin(dx * 0.35 - time * 12) * (amp * 9);
+          if (dx === -16) ctx.moveTo(x + dx, wy);
+          else ctx.lineTo(x + dx, wy);
+        }
         ctx.stroke();
       }
 
