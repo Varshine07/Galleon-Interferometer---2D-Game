@@ -12,6 +12,9 @@
       this.canvas = canvas;
       this.ctx = canvas.getContext('2d');
       this.artwork = artwork;
+      this._dpr = 0;
+      this._onResize = () => this._resize();
+      global.addEventListener('resize', this._onResize);
       this._resize();
     }
 
@@ -19,16 +22,20 @@
       const dpr = Math.min(2, global.devicePixelRatio || 1);
       const targetW = GG.CONFIG.WIDTH * dpr;
       const targetH = GG.CONFIG.HEIGHT * dpr;
-      if (this.canvas.width !== targetW || this.canvas.height !== targetH) {
+      if (this.canvas.width !== targetW || this.canvas.height !== targetH || this._dpr !== dpr) {
         this.canvas.width = targetW;
         this.canvas.height = targetH;
+        this._dpr = dpr;
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
-      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
     beginFrame() {
-      this._resize();
       this.ctx.clearRect(0, 0, GG.CONFIG.WIDTH, GG.CONFIG.HEIGHT);
+    }
+
+    destroy() {
+      global.removeEventListener('resize', this._onResize);
     }
 
     renderMenuBackdrop(time, particles) {

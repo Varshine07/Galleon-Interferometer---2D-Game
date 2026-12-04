@@ -543,9 +543,23 @@
       this.audio.playGameOver();
       this.ui.showGameOver(reason);
     }
+
+    destroy() {
+      if (this.rafId !== null) {
+        global.cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+      }
+      this.cinematic.stop();
+      this.audio.cleanup();
+      this.input.destroy();
+      this.renderer.destroy();
+    }
   }
 
   global.addEventListener('DOMContentLoaded', () => {
     GG.game = new GameController();
+  });
+  global.addEventListener('pagehide', () => {
+    if (GG.game) GG.game.destroy();
   });
 })(window);
