@@ -386,6 +386,7 @@
         nearTarget: hudTarget,
         tutorialStep: tutStep,
         exitUnlocked: this.exitUnlocked,
+        elapsedTime: this.elapsedLevelTime,
       });
     }
 

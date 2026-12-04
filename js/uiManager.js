@@ -241,7 +241,7 @@
     }
 
     updateHUD(state) {
-      const { stability, waveSolution, level, player, nearTarget, tutorialStep, exitUnlocked } = state;
+      const { stability, waveSolution, level, player, nearTarget, tutorialStep, exitUnlocked, elapsedTime } = state;
 
       // Stability bar
       const pct = Math.max(0, Math.min(100, Math.round(stability)));
@@ -333,6 +333,12 @@
         : player.crouching
           ? 'Stealth: Crouched (Dimmed)'
           : 'Stealth: Upright';
+
+      const timerEl = document.getElementById('hud-timer-readout');
+      if (timerEl) {
+        const solved = level.chambers.filter((ch) => waveSolution.chamberResults[ch.id]?.cancelled).length;
+        timerEl.textContent = `Solved: ${solved}/${level.chambers.length} · ${(elapsedTime || 0).toFixed(1)}s`;
+      }
 
       // Context interaction prompt
       const promptEl = document.getElementById('hud-interact-prompt');
