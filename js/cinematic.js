@@ -98,17 +98,19 @@
     }
 
     getCurrentSceneInfo() {
+      const totalDuration = SCENES.reduce((sum, s) => sum + s.duration, 0);
       let acc = 0;
       for (let i = 0; i < SCENES.length; i++) {
         const s = SCENES[i];
         if (this.elapsed < acc + s.duration || i === SCENES.length - 1) {
           const localTime = Math.max(0, this.elapsed - acc);
           const progress = Math.min(1, localTime / s.duration);
-          return { scene: s, index: i, localTime, progress };
+          const totalProgress = Math.min(1, this.elapsed / totalDuration);
+          return { scene: s, index: i, localTime, progress, totalProgress };
         }
         acc += s.duration;
       }
-      return { scene: SCENES[0], index: 0, localTime: 0, progress: 0 };
+      return { scene: SCENES[0], index: 0, localTime: 0, progress: 0, totalProgress: 0 };
     }
 
     update(dt) {

@@ -232,6 +232,11 @@
       document.getElementById('cinematic-scene-tag').textContent = info.scene.tag;
       document.getElementById('cinematic-subtitle-text').textContent = info.scene.narration;
 
+      const progEl = document.getElementById('cinematic-progress-fill');
+      if (progEl) {
+        progEl.style.width = `${Math.round((info.totalProgress || 0) * 100)}%`;
+      }
+
       const titleEl = document.getElementById('cinematic-title-reveal');
       if (info.scene.id === 5 && info.localTime > 1.4) {
         titleEl.classList.remove('hidden');

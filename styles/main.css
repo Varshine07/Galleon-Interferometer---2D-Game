@@ -178,6 +178,21 @@ html, body {
   letter-spacing: 0.02em;
 }
 
+.cinematic-progress-track {
+  margin-top: 8px;
+  height: 3px;
+  background: rgba(7, 27, 43, 0.9);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.cinematic-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--aged-brass), var(--glow-cyan));
+  transition: width 120ms linear;
+}
+
 /* ==========================================================================
    MAIN MENU & NAUTICAL CARDS
    ========================================================================== */
