@@ -1,6 +1,6 @@
 /**
- * entities.js
- * Cannon Ballast hazards and underwater particle effects.
+ * hazards.js
+ * Cannon Ballast rail hazards and underwater particle effects.
  */
 (function (global) {
   'use strict';
