@@ -104,10 +104,26 @@
         12: 'Walk right to the glowing Exit Hatch and press [E] to complete The Silent Hold!',
       };
 
+      const targets = {
+        1: { x: 220, y: 470 },
+        2: { x: 220, y: 470 },
+        3: { x: 410, y: 465 },
+        4: { x: 410, y: 465 },
+        5: { x: 515, y: 525 },
+        6: { x: 515, y: 525 },
+        7: { x: 515, y: 525 },
+        8: { x: 410, y: 465 },
+        9: { x: 688, y: 485 },
+        10: { x: 775, y: 525 },
+        11: { x: 1165, y: 475 },
+        12: { x: 1165, y: 475 },
+      };
+
       const activeDisplay = Math.min(12, step);
       return {
         pill: `TUTORIAL ${activeDisplay}/12`,
         text: messages[activeDisplay],
+        target: targets[activeDisplay],
       };
     }
   }

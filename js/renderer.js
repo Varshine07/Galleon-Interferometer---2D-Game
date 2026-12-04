@@ -185,6 +185,24 @@
       // 11. Underwater bubbles & sparks
       particles.draw(ctx);
 
+      // 11b. Level 1 tutorial target chevron beacon
+      if (state.tutorialTarget) {
+        const { x: tx, y: ty } = state.tutorialTarget;
+        const bob = Math.sin(time * 5.2) * 5;
+        ctx.save();
+        ctx.strokeStyle = '#68E4E0';
+        ctx.fillStyle = 'rgba(104, 228, 224, 0.25)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(tx - 9, ty - 18 + bob);
+        ctx.lineTo(tx + 9, ty - 18 + bob);
+        ctx.lineTo(tx, ty - 6 + bob);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
       // 12. Danger vignette when stability is critical or ballast is surging
       const surging = level.ballasts.some((b) => b.state === 'surge');
       const stab = state.stability ?? 100;

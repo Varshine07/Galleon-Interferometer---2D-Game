@@ -206,6 +206,10 @@
             exitUnlocked: this.exitUnlocked,
             coreRestored: this.coreRestored,
             stability: this.stability,
+            tutorialTarget:
+              this.level.hasTutorial && this.save.data.gameplaySettings.showHints
+                ? this.state.computeTutorialStep(this.level, this.player, this.waveSolution).target
+                : null,
             shakeAmount: this.save.data.gameplaySettings.screenShake ? this.shakeAmount : 0,
           },
           this.totalTime
