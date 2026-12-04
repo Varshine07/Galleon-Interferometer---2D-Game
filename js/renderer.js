@@ -165,7 +165,18 @@
         );
       }
 
-      // 9. Salvager Character (drawn behind foreground cover barrels if hidden, or normally)
+      // 9. Salvager Character + Stealth visibility halo
+      if (player.hidden) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(104, 228, 224, 0.55)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.ellipse(player.x, player.y - 20, 26, 28, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
       this.artwork.drawSalvager(ctx, player, time);
 
       // 10. Cannon Ballast Hazards

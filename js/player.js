@@ -60,6 +60,12 @@
       return { x: box.x + box.w / 2, y: box.y + box.h / 2 };
     }
 
+    getStealthExposure() {
+      if (this.hidden) return 0;
+      if (this.crouching) return 0.35;
+      return Math.abs(this.vx) > 20 ? 1.0 : 0.65;
+    }
+
     update(dt, input, levelState, audio) {
       this.animTimer += dt;
       if (this.lockedOutcome) {
