@@ -213,6 +213,17 @@
       });
     }
 
+    playWaterMove() {
+      if (!this._canPlay('waterMove', 260)) return;
+      this._playNoiseBurst({
+        duration: 0.22,
+        filterFreq: 420,
+        filterType: 'bandpass',
+        gainPeak: 0.11,
+      });
+      this.playBubble();
+    }
+
     playFootstep(crouching = false) {
       const cd = crouching ? 380 : 270;
       if (!this._canPlay('step', cd)) return;

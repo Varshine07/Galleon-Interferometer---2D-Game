@@ -70,6 +70,11 @@
         this.renderLevelCards();
       });
 
+      bind('btn-test-sfx', () => {
+        this.audio.playWaterMove();
+        this.audio.playSwitchToggle();
+      });
+
       bind('btn-briefing-menu', () => this.showMainMenu());
       bind('btn-briefing-start', () => this.handlers.onStartBriefedLevel());
 
