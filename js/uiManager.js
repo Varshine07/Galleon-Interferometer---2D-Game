@@ -284,8 +284,11 @@
         pulseEl.classList.remove('hidden');
         const ep = level.enginePulse;
         if (ep.locked) {
+          pulseEl.className = 'telemetry-card pulse-locked';
           pulseEl.textContent = `${ep.label}: LOCKED (0°)`;
         } else {
+          const isInv = ep.currentShiftDeg === 180;
+          pulseEl.className = 'telemetry-card' + (isInv ? ' pulse-shifted' : '');
           const rem = ep.timeRemaining !== undefined ? ` (${ep.timeRemaining.toFixed(1)}s)` : '';
           pulseEl.textContent = `${ep.label}: +${ep.currentShiftDeg}°${rem}`;
         }

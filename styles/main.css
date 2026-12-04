@@ -811,6 +811,18 @@ input[type="checkbox"] {
   background: rgba(14, 52, 46, 0.84);
 }
 
+.telemetry-card.pulse-shifted {
+  border-color: var(--warning-amber);
+  color: #ffd38c;
+  background: rgba(66, 40, 12, 0.84);
+}
+
+.telemetry-card.pulse-locked {
+  border-color: #68E4E0;
+  color: #B4FFFF;
+  background: rgba(12, 54, 66, 0.88);
+}
+
 .hud-tutorial-banner {
   align-self: center;
   max-width: 74%;

@@ -1384,6 +1384,16 @@
         ctx.moveTo(gx, gy);
         ctx.lineTo(gx + Math.cos(needle) * 24, gy + Math.sin(needle) * 24);
         ctx.stroke();
+
+        // Radial countdown progress arc around the Engine Pulse dial
+        if (pulse && !pulse.locked && pulse.timeRemaining !== undefined) {
+          const frac = Math.max(0, Math.min(1, pulse.timeRemaining / pulse.halfPeriod));
+          ctx.strokeStyle = isInv ? 'rgba(231, 163, 59, 0.85)' : 'rgba(104, 228, 224, 0.85)';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.arc(gx, gy, 39, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
+          ctx.stroke();
+        }
         ctx.font = 'bold 10px Segoe UI, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillStyle = '#E9DEC4';
