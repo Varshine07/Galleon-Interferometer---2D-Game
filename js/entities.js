@@ -89,14 +89,27 @@
         (l) => Math.abs(this.x - l.x) <= 28 && this.y >= l.y1 - 8 && this.y <= l.y2 + 12
       );
 
+      const prevY = this.y;
       if (ladder && moveY !== 0) {
         this.onLadder = true;
         this.crouching = false;
         this.x += (ladder.x - this.x) * Math.min(1, dt * 12);
         this.y = Math.max(ladder.y1, Math.min(ladder.y2, this.y + moveY * cfg.climbSpeed * dt));
+
+        // If holding left/right while crossing a deck or reaching ladder top/bottom, step onto it cleanly
+        if (moveX !== 0) {
+          const crossedPlat = levelState.platforms.find((p) => {
+            if (this.x < p.x - 6 || this.x > p.x + p.w + 6) return false;
+            return (prevY > p.y && this.y <= p.y) || (prevY < p.y && this.y >= p.y) || Math.abs(this.y - p.y) <= 10;
+          });
+          if (crossedPlat && Math.abs(prevY - crossedPlat.y) > 4) {
+            this.y = crossedPlat.y;
+            this.onLadder = false;
+          }
+        }
       } else if (this.onLadder) {
-        // Snap off ladder onto nearest platform when walking horizontally near top or bottom
-        const snappedPlat = this._findSupportingPlatform(levelState.platforms, 14);
+        // Snap off ladder onto nearest platform (generous 32px catch window) when walking horizontally
+        const snappedPlat = this._findSupportingPlatform(levelState.platforms, 32);
         if (snappedPlat && moveX !== 0) {
           this.y = snappedPlat.y;
           this.onLadder = false;

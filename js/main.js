@@ -457,6 +457,22 @@
         }
       }
 
+      if (!best) {
+        const nearLadder = this.level.ladders.find(
+          (l) => Math.abs(this.player.x - l.x) <= 28 && this.player.y >= l.y1 - 8 && this.player.y <= l.y2 + 12
+        );
+        if (nearLadder) {
+          best = {
+            kind: 'ladder',
+            id: 'ladder',
+            obj: nearLadder,
+            prompt: this.player.onLadder
+              ? '[W / S] Climb · [A / D] Step onto Deck'
+              : '[W / S] Climb Ladder',
+          };
+        }
+      }
+
       return best;
     }
 

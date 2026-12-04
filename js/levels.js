@@ -257,7 +257,7 @@
       objectiveSummary:
         'Cancel ripples in Channels A, B, and C, time Splitter S3 with the Engine Pulse, activate the Engine Stabilizer [E], and reach the exit.',
       spawn: { x: 96, y: 605 },
-      stabilityDrainRate: 1.45,
+      stabilityDrainRate: 0.95,
       clashDrainMultiplier: 2.3,
       recoveryRate: 18,
       enginePulse: {
@@ -355,7 +355,7 @@
       objectiveSummary:
         'Route every wave cleanly without branch leaks to cancel Junctions A, B, and C, then activate the Junction Panel [E].',
       spawn: { x: 88, y: 600 },
-      stabilityDrainRate: 1.5,
+      stabilityDrainRate: 1.0,
       clashDrainMultiplier: 2.4,
       recoveryRate: 18,
       strictNoLeaks: true,
@@ -451,7 +451,7 @@
       objectiveSummary:
         'Cancel West, East, and Core-Sync channels simultaneously, then activate the Core Stabilizer [E] on the central bridge.',
       spawn: { x: 82, y: 600 },
-      stabilityDrainRate: 1.55,
+      stabilityDrainRate: 1.05,
       clashDrainMultiplier: 2.5,
       recoveryRate: 20,
       centralCore: { x: 640, y: 280 },
