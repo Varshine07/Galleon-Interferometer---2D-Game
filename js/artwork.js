@@ -319,6 +319,17 @@
         ctx.lineTo(wx + 55, 255);
         ctx.stroke();
       }
+
+      // Barnacle clusters encrusting lower timber & arches
+      [62, 195, 452, 620, 910, 1190].forEach((bx, idx) => {
+        const by = 576 + (idx % 2) * 16;
+        for (let i = 0; i < 4; i++) {
+          ctx.fillStyle = i % 2 === 0 ? '#5D747A' : '#85989B';
+          ctx.beginPath();
+          ctx.arc(bx + i * 7, by - (i % 2) * 4, 3.5 + (i % 2), Math.PI, 0);
+          ctx.fill();
+        }
+      });
       ctx.restore();
     }
 
@@ -1268,6 +1279,23 @@
     }
 
     drawAnimatedLevelProps(ctx, level, time) {
+      // Swaying underwater sea plants along chamber edges
+      ctx.save();
+      const baseY = level.id === 1 ? 575 : 600;
+      const kelpSpots = [44, 62, 1222, 1242];
+      kelpSpots.forEach((kx, idx) => {
+        const h = 44 + (idx % 2) * 22;
+        const sway = Math.sin(time * 1.8 + idx) * 8;
+        ctx.strokeStyle = idx % 2 === 0 ? 'rgba(22, 124, 128, 0.68)' : 'rgba(42, 148, 134, 0.56)';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(kx, baseY);
+        ctx.quadraticCurveTo(kx + sway, baseY - h * 0.55, kx + sway * 1.3, baseY - h);
+        ctx.stroke();
+      });
+      ctx.restore();
+
       if (level.id === 2) {
         ctx.save();
         ctx.globalAlpha = 0.35;
