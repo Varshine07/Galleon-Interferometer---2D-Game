@@ -67,8 +67,19 @@
         ctx.translate(sx, sy);
       }
 
-      // 1. Background illustration
+      // 1. Background illustration & animated props (gears, gauges, central core)
       ctx.drawImage(this.artwork.getLevelBackdrop(level.id), 0, 0);
+      this.artwork.drawAnimatedLevelProps(ctx, level, time);
+
+      if (level.centralCore) {
+        this.artwork.drawCentralCore(
+          ctx,
+          level.centralCore,
+          waveSolution.allCancelled,
+          Boolean(state.coreRestored),
+          time
+        );
+      }
 
       // 2. Animated underwater light rays
       ctx.save();
@@ -103,7 +114,9 @@
       });
 
       // 6. Glass ripple guide tubes & active ray-traced cyan wave beams
-      this._drawWaveBeams(ctx, waveSolution.segments, time);
+      if (!state.coreRestored) {
+        this._drawWaveBeams(ctx, waveSolution.segments, time);
+      }
 
       // 7. Independent Machinery
       level.emitters.forEach((em) => this.artwork.drawEmitter(ctx, em, time));
@@ -130,14 +143,27 @@
         this.artwork.drawChamber(ctx, ch, waveSolution.chamberResults[ch.id], time)
       );
 
-      // 8. Exit Hatch
-      this.artwork.drawExitHatch(
-        ctx,
-        level.exit,
-        exitUnlocked,
-        time,
-        nearTarget && nearTarget.kind === 'exit'
-      );
+      if (level.stabilizer) {
+        this.artwork.drawStabilizer(
+          ctx,
+          level.stabilizer,
+          waveSolution.allCancelled,
+          Boolean(level.stabilizerActivated),
+          nearTarget && nearTarget.kind === 'stabilizer',
+          time
+        );
+      }
+
+      // 8. Exit Hatch (if chamber uses an exit hatch)
+      if (level.exit) {
+        this.artwork.drawExitHatch(
+          ctx,
+          level.exit,
+          exitUnlocked,
+          time,
+          nearTarget && nearTarget.kind === 'exit'
+        );
+      }
 
       // 9. Salvager Character (drawn behind foreground cover barrels if hidden, or normally)
       this.artwork.drawSalvager(ctx, player, time);

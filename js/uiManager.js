@@ -254,17 +254,47 @@
       const resPct = Math.round(waveSolution.maxInstability * 100);
       const phaseEl = document.getElementById('hud-phase-summary');
       if (waveSolution.allCancelled) {
-        phaseEl.textContent = exitUnlocked
-          ? 'All Channels Cancelled (0%) · Reach Exit Hatch!'
-          : 'Phase Cancellation Locked · Stabilizing...';
+        if (level.stabilizer && !level.stabilizerActivated) {
+          phaseEl.textContent = `All Channels Cancelled (0%) · Activate ${level.stabilizer.label} [E]!`;
+        } else {
+          phaseEl.textContent = exitUnlocked
+            ? 'All Channels Cancelled (0%) · Reach Exit Hatch!'
+            : 'Phase Cancellation Locked · Stabilizing...';
+        }
       } else if (waveSolution.anyClash) {
         phaseEl.textContent = `Phase Clash! Constructive Surge (${resPct}%)`;
       } else {
         phaseEl.textContent = `Residual Ripple Energy: ${resPct}%`;
       }
 
+      // Active channel status readout
+      const channelsText = level.chambers
+        .map((ch) => {
+          const r = waveSolution.chamberResults[ch.id];
+          return r && r.cancelled
+            ? `${ch.label}: STABLE`
+            : `${ch.label}: ${Math.round((r ? r.residualAmp : 1) * 100)}%`;
+        })
+        .join(' · ');
+      document.getElementById('hud-channels-readout').textContent = channelsText;
+
+      // Engine Pulse / Core Sync readout
+      const pulseEl = document.getElementById('hud-pulse-readout');
+      if (level.enginePulse) {
+        pulseEl.classList.remove('hidden');
+        const ep = level.enginePulse;
+        if (ep.locked) {
+          pulseEl.textContent = `${ep.label}: LOCKED (0°)`;
+        } else {
+          const rem = ep.timeRemaining !== undefined ? ` (${ep.timeRemaining.toFixed(1)}s)` : '';
+          pulseEl.textContent = `${ep.label}: +${ep.currentShiftDeg}°${rem}`;
+        }
+      } else {
+        pulseEl.classList.add('hidden');
+      }
+
       // Ballast alert state (worst state among ballasts)
-      let worst = 'patrol';
+      let worst = level.ballasts.every((b) => b.state === 'halted') ? 'halted' : 'patrol';
       for (const b of level.ballasts) {
         if (b.state === 'surge') {
           worst = 'surge';
@@ -277,11 +307,13 @@
       alertBox.className = 'hud-panel hud-alert-box' +
         (worst === 'surge' ? ' surge' : worst === 'warning' ? ' caution' : '');
       alertText.textContent =
-        worst === 'surge'
-          ? 'SURGE ACTIVE! (DANGER)'
-          : worst === 'warning'
-            ? 'SURGE WARNING — HIDE!'
-            : 'PATROLLING (SAFE)';
+        worst === 'halted'
+          ? 'HALTED (SAFE)'
+          : worst === 'surge'
+            ? 'SURGE ACTIVE! (DANGER)'
+            : worst === 'warning'
+              ? 'SURGE WARNING — HIDE!'
+              : 'PATROLLING (SAFE)';
 
       // Splitter & Mirror telemetry
       const splitterText = level.splitters
@@ -323,12 +355,27 @@
     }
 
     showVictory(levelDef, timeSec, stabilityPct, record, hasNextLevel) {
-      document.getElementById('victory-title').textContent = hasNextLevel
-        ? levelDef.title
-        : 'EXPEDITION COMPLETE!';
-      document.getElementById('victory-message').textContent = hasNextLevel
-        ? 'Destructive ripples neutralized. Chamber hatch unlocked and stabilized.'
-        : 'Both active interferometer chambers have been restored! The sunken galleon rests in calm silence.';
+      const badgeEl = document.querySelector('#victory-screen .briefing-badge');
+      const replayBtn = document.getElementById('btn-victory-replay');
+      const contBtn = document.getElementById('btn-victory-continue');
+      const menuBtn = document.getElementById('btn-victory-menu');
+
+      if (hasNextLevel) {
+        badgeEl.textContent = 'INTERFEROMETER STABILIZED';
+        document.getElementById('victory-title').textContent = levelDef.title;
+        document.getElementById('victory-message').textContent =
+          'Destructive ripples neutralized. Chamber hatch unlocked and stabilized.';
+        contBtn.textContent = `Continue to Level ${levelDef.id + 1}`;
+        replayBtn.textContent = 'Replay Chamber';
+        menuBtn.classList.remove('hidden');
+      } else {
+        badgeEl.textContent = 'EXPEDITION COMPLETE';
+        document.getElementById('victory-title').textContent = 'THE INTERFEROMETER IS RESTORED';
+        document.getElementById('victory-message').textContent = 'THE SUNKEN GALLEON IS AT PEACE';
+        contBtn.textContent = 'Return to Main Menu';
+        replayBtn.textContent = 'Replay Level';
+        menuBtn.classList.add('hidden');
+      }
 
       document.getElementById('victory-stats').innerHTML = `
         <div class="stat-tile"><span>Clear Time</span><strong>${timeSec.toFixed(1)}s</strong></div>
@@ -336,8 +383,6 @@
         <div class="stat-tile"><span>Score</span><strong>${record.score}</strong></div>
       `;
 
-      const contBtn = document.getElementById('btn-victory-continue');
-      contBtn.textContent = hasNextLevel ? 'Continue to Level 2' : 'Return to Menu';
       this.showScreen('victory');
     }
 

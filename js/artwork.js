@@ -250,8 +250,14 @@
       const ctx = canvas.getContext('2d');
       if (levelId === 1) {
         this._paintLevel1Backdrop(ctx);
-      } else {
+      } else if (levelId === 2) {
         this._paintLevel2Backdrop(ctx);
+      } else if (levelId === 3) {
+        this._paintLevel3Backdrop(ctx);
+      } else if (levelId === 4) {
+        this._paintLevel4Backdrop(ctx);
+      } else {
+        this._paintLevel5Backdrop(ctx);
       }
       this.cache[key] = canvas;
       return canvas;
@@ -393,6 +399,176 @@
       drawWoodPlanks(ctx, 0, 600, 1280, 36, true);
       ctx.fillStyle = '#061420';
       ctx.fillRect(0, 636, 1280, 84);
+    }
+
+    _paintLevel3Backdrop(ctx) {
+      // Deep industrial engine room backdrop
+      const bg = ctx.createLinearGradient(0, 0, 0, 720);
+      bg.addColorStop(0, '#061D2C');
+      bg.addColorStop(0.55, '#092638');
+      bg.addColorStop(1, '#030E17');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 1280, 720);
+
+      // Massive vertical riveted iron engine columns & cross girders
+      [90, 445, 835, 1190].forEach((gx) => {
+        ctx.fillStyle = '#182C38';
+        ctx.fillRect(gx - 22, 36, 44, 575);
+        ctx.strokeStyle = '#385869';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(gx - 22, 36, 44, 575);
+
+        ctx.fillStyle = '#B58A4A';
+        for (let ry = 60; ry < 590; ry += 42) {
+          ctx.beginPath();
+          ctx.arc(gx - 13, ry, 2.5, 0, Math.PI * 2);
+          ctx.arc(gx + 13, ry, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+
+      // Heavy overhead copper pressure pipes
+      [62, 238, 438].forEach((py) => {
+        ctx.fillStyle = makeCopperGradient(ctx, 0, py - 9, 0, py + 9);
+        ctx.fillRect(0, py - 8, 1280, 16);
+        for (let fx = 120; fx < 1260; fx += 220) {
+          ctx.fillStyle = '#B58A4A';
+          ctx.fillRect(fx - 5, py - 12, 10, 24);
+        }
+      });
+
+      // Suspended heavy anchor chains
+      ctx.strokeStyle = '#53626B';
+      ctx.lineWidth = 4;
+      [280, 640, 1015].forEach((cx, idx) => {
+        const len = 130 + idx * 24;
+        for (let cy = 40; cy < len; cy += 14) {
+          ctx.strokeRect(cx - 4, cy, 8, 11);
+        }
+      });
+
+      // Ceiling & floor decking
+      drawWoodPlanks(ctx, 0, 0, 1280, 40, true);
+      drawWoodPlanks(ctx, 0, 605, 1280, 36, true);
+      ctx.fillStyle = '#04101A';
+      ctx.fillRect(0, 641, 1280, 79);
+
+      drawHangingLantern(ctx, 110, 115, 72, 0.85);
+      drawHangingLantern(ctx, 1170, 115, 72, 0.85);
+    }
+
+    _paintLevel4Backdrop(ctx) {
+      // Deep ancient underwater stone aqueduct & branching junction chamber
+      const bg = ctx.createLinearGradient(0, 0, 0, 720);
+      bg.addColorStop(0, '#041624');
+      bg.addColorStop(0.5, '#082738');
+      bg.addColorStop(1, '#020B13');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 1280, 720);
+
+      // Deep underwater stone tunnel arches
+      [215, 640, 1065].forEach((ax) => {
+        const tg = ctx.createRadialGradient(ax, 270, 18, ax, 270, 190);
+        tg.addColorStop(0, 'rgba(22, 124, 128, 0.25)');
+        tg.addColorStop(1, 'rgba(3, 12, 20, 0.02)');
+        ctx.fillStyle = tg;
+        ctx.beginPath();
+        ctx.moveTo(ax - 120, 600);
+        ctx.lineTo(ax - 120, 230);
+        ctx.arc(ax, 230, 120, Math.PI, 0);
+        ctx.lineTo(ax + 120, 600);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = '#193545';
+        ctx.lineWidth = 10;
+        ctx.stroke();
+      });
+
+      // Large branching brass pipe network & valve wheels
+      ctx.strokeStyle = '#754C34';
+      ctx.lineWidth = 14;
+      ctx.beginPath();
+      ctx.moveTo(85, 600);
+      ctx.lineTo(85, 290);
+      ctx.lineTo(540, 290);
+      ctx.moveTo(740, 290);
+      ctx.lineTo(1195, 290);
+      ctx.lineTo(1195, 600);
+      ctx.stroke();
+
+      [250, 510, 780, 1040].forEach((vx) => {
+        ctx.strokeStyle = '#B58A4A';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(vx, 290, 18, 0, Math.PI * 2);
+        ctx.moveTo(vx - 18, 290);
+        ctx.lineTo(vx + 18, 290);
+        ctx.moveTo(vx, 272);
+        ctx.lineTo(vx, 308);
+        ctx.stroke();
+      });
+
+      drawWoodPlanks(ctx, 0, 0, 1280, 38, true);
+      drawWoodPlanks(ctx, 0, 600, 1280, 36, true);
+      ctx.fillStyle = '#030C15';
+      ctx.fillRect(0, 636, 1280, 84);
+
+      drawHangingLantern(ctx, 90, 108, 68, 0.72);
+      drawHangingLantern(ctx, 1185, 108, 68, 0.72);
+    }
+
+    _paintLevel5Backdrop(ctx) {
+      // Grand central interferometer sanctum (Level 5 visual climax)
+      const bg = ctx.createRadialGradient(640, 290, 40, 640, 340, 760);
+      bg.addColorStop(0, '#0E485E');
+      bg.addColorStop(0.45, '#08273A');
+      bg.addColorStop(1, '#020B14');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 1280, 720);
+
+      // Cathedral-like vaulted stone & brass arches framing the Central Core
+      for (let i = 0; i < 3; i++) {
+        const halfW = 190 + i * 165;
+        ctx.strokeStyle = i === 0 ? 'rgba(181, 138, 74, 0.55)' : 'rgba(28, 66, 84, 0.75)';
+        ctx.lineWidth = i === 0 ? 7 : 11;
+        ctx.beginPath();
+        ctx.moveTo(640 - halfW, 600);
+        ctx.lineTo(640 - halfW, 250);
+        ctx.arc(640, 250, halfW, Math.PI, 0);
+        ctx.lineTo(640 + halfW, 600);
+        ctx.stroke();
+      }
+
+      // Ornate circular brass halo behind the central crystal
+      ctx.strokeStyle = makeBrassGradient(ctx, 470, 120, 810, 460);
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.arc(640, 290, 165, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(104, 228, 224, 0.28)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(640, 290, 185, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Flanking stone buttresses
+      [85, 1195].forEach((bx) => {
+        ctx.fillStyle = '#0D2433';
+        ctx.fillRect(bx - 28, 36, 56, 564);
+        ctx.strokeStyle = '#735327';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(bx - 28, 36, 56, 564);
+      });
+
+      drawWoodPlanks(ctx, 0, 0, 1280, 38, true);
+      drawWoodPlanks(ctx, 0, 600, 1280, 36, true);
+      ctx.fillStyle = '#020A12';
+      ctx.fillRect(0, 636, 1280, 84);
+
+      drawHangingLantern(ctx, 135, 112, 72, 0.9);
+      drawHangingLantern(ctx, 1145, 112, 72, 0.9);
     }
 
     getMenuBackdrop() {
@@ -966,6 +1142,157 @@
       ctx.fillStyle = unlocked ? '#68E4E0' : '#E7A33B';
       ctx.fillText(unlocked ? 'EXIT OPEN' : 'EXIT LOCKED', x, y - 54);
       ctx.restore();
+    }
+
+    drawStabilizer(ctx, stab, ready, activated, isHighlighted, time) {
+      const { x, y, label } = stab;
+      ctx.save();
+
+      // Pedestal
+      ctx.fillStyle = makeBrassGradient(ctx, x - 22, y - 6, x + 22, y + 18);
+      ctx.fillRect(x - 20, y - 4, 40, 18);
+      ctx.fillStyle = makeCopperGradient(ctx, x - 16, y - 34, x + 16, y - 4);
+      ctx.beginPath();
+      ctx.roundRect(x - 16, y - 34, 32, 32, 5);
+      ctx.fill();
+      ctx.strokeStyle = activated ? '#68E4E0' : ready ? '#E2B870' : '#4E3926';
+      ctx.lineWidth = isHighlighted ? 2.8 : 2;
+      ctx.stroke();
+
+      // Glowing activation orb
+      const orbColor = activated ? '#68E4E0' : ready ? '#9BF7D0' : '#E7A33B';
+      if (ready || activated) {
+        const rg = ctx.createRadialGradient(x, y - 22, 2, x, y - 22, 34);
+        rg.addColorStop(0, activated ? 'rgba(104, 228, 224, 0.7)' : 'rgba(155, 247, 208, 0.5)');
+        rg.addColorStop(1, 'rgba(104, 228, 224, 0)');
+        ctx.fillStyle = rg;
+        ctx.beginPath();
+        ctx.arc(x, y - 22, 34, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = orbColor;
+      ctx.beginPath();
+      ctx.arc(x, y - 22, 8 + (ready && !activated ? Math.sin(time * 7) * 1.5 : 0), 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.font = 'bold 10px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = activated ? '#68E4E0' : ready ? '#9BF7D0' : '#E9DEC4';
+      ctx.fillText(activated ? `${label} LOCKED` : ready ? `${label} READY [E]` : label, x, y - 44);
+      ctx.restore();
+    }
+
+    drawCentralCore(ctx, core, allCancelled, restored, time) {
+      const { x, y } = core;
+      ctx.save();
+
+      // Rotating brass gears behind the core
+      const gearSpeed = restored ? 0.35 : allCancelled ? 0.65 : 1.9;
+      drawGear(ctx, x - 92, y + 18, 64, 14, time * gearSpeed, 'brass');
+      drawGear(ctx, x + 92, y + 18, 64, 14, -time * gearSpeed, 'copper');
+      drawGear(ctx, x, y, 108, 20, time * gearSpeed * 0.45, 'brass');
+
+      // Harmonic radial glow
+      const pulse = restored ? 1.05 : 0.8 + Math.sin(time * (allCancelled ? 3 : 8)) * 0.18;
+      const rg = ctx.createRadialGradient(x, y - 10, 12, x, y - 10, 130 * pulse);
+      rg.addColorStop(0, restored ? 'rgba(198, 255, 255, 0.95)' : 'rgba(130, 245, 250, 0.72)');
+      rg.addColorStop(0.45, allCancelled || restored ? 'rgba(104, 228, 224, 0.36)' : 'rgba(231, 163, 59, 0.22)');
+      rg.addColorStop(1, 'rgba(104, 228, 224, 0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.arc(x, y - 10, 130 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Brass cradle pedestal
+      ctx.fillStyle = makeBrassGradient(ctx, x - 48, y + 34, x + 48, y + 86);
+      ctx.fillRect(x - 42, y + 40, 84, 42);
+      ctx.strokeStyle = '#2B1B0C';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x - 42, y + 40, 84, 42);
+
+      // Giant faceted blue energy crystal
+      const cg = ctx.createLinearGradient(x - 32, y - 82, x + 32, y + 44);
+      cg.addColorStop(0, '#D4FFFF');
+      cg.addColorStop(0.5, allCancelled || restored ? '#68E4E0' : '#3AB7C9');
+      cg.addColorStop(1, '#115D70');
+      ctx.fillStyle = cg;
+      ctx.beginPath();
+      ctx.moveTo(x, y - 86);
+      ctx.lineTo(x + 34, y - 24);
+      ctx.lineTo(x + 24, y + 40);
+      ctx.lineTo(x - 24, y + 40);
+      ctx.lineTo(x - 34, y - 24);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#E4FFFF';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      // Crystal facet lines
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(x, y - 86);
+      ctx.lineTo(x, y + 40);
+      ctx.moveTo(x - 34, y - 24);
+      ctx.lineTo(x + 34, y - 24);
+      ctx.stroke();
+
+      if (restored) {
+        ctx.strokeStyle = 'rgba(104, 228, 224, 0.72)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(x, y - 10, 74 + Math.sin(time * 2.5) * 4, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    drawAnimatedLevelProps(ctx, level, time) {
+      if (level.id === 2) {
+        ctx.save();
+        ctx.globalAlpha = 0.35;
+        drawGear(ctx, 210, 320, 92, 16, time * 0.4, 'brass');
+        drawGear(ctx, 940, 350, 96, 16, -time * 0.35, 'copper');
+        ctx.restore();
+      } else if (level.id === 3) {
+        const pulse = level.enginePulse;
+        const speed = pulse && pulse.locked ? 0.35 : 1.2;
+        ctx.save();
+        ctx.globalAlpha = 0.48;
+        drawGear(ctx, 255, 250, 88, 16, time * speed, 'brass');
+        drawGear(ctx, 385, 215, 58, 12, -time * speed * 1.5, 'copper');
+        drawGear(ctx, 1025, 260, 94, 18, -time * speed, 'brass');
+        ctx.restore();
+
+        // Live glowing engine core & pressure gauges on wall
+        const gx = 640;
+        const gy = 135;
+        const isInv = pulse && !pulse.locked && pulse.currentShiftDeg === 180;
+        ctx.save();
+        ctx.fillStyle = '#0D2230';
+        ctx.beginPath();
+        ctx.arc(gx, gy, 34, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = pulse && pulse.locked ? '#68E4E0' : isInv ? '#E7A33B' : '#68E4E0';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        const needle = pulse && pulse.locked ? -Math.PI / 2 : isInv ? 0.6 : -2.2;
+        ctx.strokeStyle = isInv ? '#FF7D4D' : '#68E4E0';
+        ctx.beginPath();
+        ctx.moveTo(gx, gy);
+        ctx.lineTo(gx + Math.cos(needle) * 24, gy + Math.sin(needle) * 24);
+        ctx.stroke();
+        ctx.font = 'bold 10px Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#E9DEC4';
+        ctx.fillText(
+          pulse && pulse.locked ? 'PULSE LOCKED' : isInv ? 'PULSE +180°' : 'PULSE 0°',
+          gx,
+          gy + 48
+        );
+        ctx.restore();
+      }
     }
 
     /* ======================================================================

@@ -44,6 +44,7 @@
       const segments = [];
       const chamberArrivals = {};
       const chamberChannelMap = {};
+      let wallLeaks = 0;
 
       levelState.chambers.forEach((ch) => {
         chamberArrivals[ch.id] = [];
@@ -126,7 +127,10 @@
           hitKind: bestHit ? bestHit.kind : 'wall',
         });
 
-        if (!bestHit) continue;
+        if (!bestHit) {
+          wallLeaks += 1;
+          continue;
+        }
 
         if (bestHit.kind === 'splitter') {
           const sp = bestHit.obj;
@@ -150,13 +154,17 @@
           const rx = ray.dx - 2 * dot * nx;
           const ry = ray.dy - 2 * dot * ny;
           const norm = normalizeVec(rx, ry);
+          const pulseShift =
+            mir.pulsePhaseAffected && levelState.enginePulse && !levelState.enginePulse.locked
+              ? levelState.enginePulse.currentShiftDeg || 0
+              : 0;
           queue.push({
             x: mir.x,
             y: mir.y,
             dx: norm.x,
             dy: norm.y,
             amp: ray.amp,
-            phaseDeg: (ray.phaseDeg + (mir.phaseShiftDeg || 0)) % 360,
+            phaseDeg: (ray.phaseDeg + (mir.phaseShiftDeg || 0) + pulseShift) % 360,
             sourceId: ray.sourceId,
             depth: ray.depth + 1,
             ignoreId: mir.id,
@@ -209,12 +217,18 @@
         };
       });
 
+      if (levelState.strictNoLeaks && wallLeaks > 0) {
+        allCancelled = false;
+        maxInstability = Math.max(maxInstability, 0.45);
+      }
+
       return {
         segments,
         chamberResults,
         allCancelled,
         anyClash,
         maxInstability,
+        wallLeaks,
       };
     }
   }

@@ -31,6 +31,8 @@
       this.stability = 100;
       this.cancelHoldTimer = 0;
       this.exitUnlocked = false;
+      this.coreRestored = false;
+      this.coreRestoreTimer = 0;
       this.elapsedLevelTime = 0;
       this.selectedSplitterId = null;
       this.nearTarget = null;
@@ -116,6 +118,8 @@
       this.stability = 100;
       this.cancelHoldTimer = 0;
       this.exitUnlocked = false;
+      this.coreRestored = false;
+      this.coreRestoreTimer = 0;
       this.elapsedLevelTime = 0;
       this.selectedSplitterId = this.level.splitters[0] ? this.level.splitters[0].id : null;
       this.nearTarget = null;
@@ -194,6 +198,7 @@
             nearTarget: this.nearTarget,
             selectedSplitterId: this.selectedSplitterId,
             exitUnlocked: this.exitUnlocked,
+            coreRestored: this.coreRestored,
             shakeAmount: this.save.data.gameplaySettings.screenShake ? this.shakeAmount : 0,
           },
           this.totalTime
@@ -214,6 +219,7 @@
               nearTarget: null,
               selectedSplitterId: this.selectedSplitterId,
               exitUnlocked: this.exitUnlocked,
+              coreRestored: this.coreRestored,
               shakeAmount: 0,
             },
             this.totalTime
@@ -245,10 +251,34 @@
     }
 
     _updateGameplay(dt) {
+      if (this.coreRestored) {
+        this.coreRestoreTimer += dt;
+        this.particles.update(dt, this.totalTime);
+        if (Math.random() < dt * 8 && this.level.centralCore) {
+          this.particles.spawnBurst(this.level.centralCore.x, this.level.centralCore.y - 10, '#68E4E0', 6);
+        }
+        if (this.coreRestoreTimer >= 2.1) {
+          this._triggerVictory();
+        }
+        return;
+      }
+
       this.elapsedLevelTime += dt;
       if (this.shakeAmount > 0) this.shakeAmount = Math.max(0, this.shakeAmount - dt * 22);
       if (this.transientNoticeTimer > 0) {
         this.transientNoticeTimer = Math.max(0, this.transientNoticeTimer - dt);
+      }
+
+      // 0. Update Engine Pulse / Core Sync cycle if active
+      if (this.level.enginePulse && !this.level.enginePulse.locked) {
+        const ep = this.level.enginePulse;
+        const mod = this.elapsedLevelTime % ep.period;
+        const prevShift = ep.currentShiftDeg;
+        ep.currentShiftDeg = mod < ep.halfPeriod ? 0 : 180;
+        ep.timeRemaining = mod < ep.halfPeriod ? ep.halfPeriod - mod : ep.period - mod;
+        if (prevShift !== ep.currentShiftDeg) {
+          this.audio.playWaveTravel();
+        }
       }
 
       // 1. Stealth crouch toggle
@@ -313,10 +343,12 @@
       this.prevAnyClash = this.waveSolution.anyClash;
 
       // 7. Stability meter & Exit unlock
-      if (this.waveSolution.allCancelled) {
+      if (this.waveSolution.allCancelled || this.level.stabilizerActivated) {
         this.cancelHoldTimer += dt;
         this.stability = Math.min(100, this.stability + this.level.recoveryRate * dt);
-        if (this.cancelHoldTimer >= GG.CONFIG.WAVE.stabilizeHoldSeconds) {
+        if (this.level.stabilizer) {
+          this.exitUnlocked = Boolean(this.level.stabilizerActivated);
+        } else if (this.cancelHoldTimer >= GG.CONFIG.WAVE.stabilizeHoldSeconds) {
           this.exitUnlocked = true;
         }
       } else {
@@ -391,16 +423,38 @@
         check('switch', sw, `[E] Toggle Switch ${sw.id} → Rotate ${sw.targetMirrorId} +45° (Now ${angleStr})`);
       }
 
-      const exDist = Math.hypot(pc.x - this.level.exit.x, pc.y - this.level.exit.y);
-      if (exDist <= maxR + 10 && exDist < bestDist) {
-        best = {
-          kind: 'exit',
-          id: 'exit',
-          obj: this.level.exit,
-          prompt: this.exitUnlocked
-            ? '[E] Enter Unlocked Exit Hatch — Complete Chamber'
-            : 'Exit Locked — Cancel all destructive ripples first',
-        };
+      if (this.level.stabilizer) {
+        const st = this.level.stabilizer;
+        const stDist = Math.hypot(pc.x - st.x, pc.y - st.y);
+        if (stDist <= maxR + 10 && stDist < bestDist) {
+          bestDist = stDist;
+          best = {
+            kind: 'stabilizer',
+            id: st.id,
+            obj: st,
+            prompt: this.level.stabilizerActivated
+              ? `${st.label} Locked & Stabilized`
+              : this.waveSolution.allCancelled
+                ? `[E] Activate ${st.label}`
+                : `Cancel all channels before activating ${st.label}`,
+          };
+        }
+      }
+
+      if (this.level.exit) {
+        const exDist = Math.hypot(pc.x - this.level.exit.x, pc.y - this.level.exit.y);
+        if (exDist <= maxR + 10 && exDist < bestDist) {
+          best = {
+            kind: 'exit',
+            id: 'exit',
+            obj: this.level.exit,
+            prompt: this.exitUnlocked
+              ? '[E] Enter Unlocked Exit Hatch — Complete Chamber'
+              : this.level.stabilizer && !this.level.stabilizerActivated
+                ? `Activate ${this.level.stabilizer.label} first`
+                : 'Exit Locked — Cancel all destructive ripples first',
+          };
+        }
       }
 
       return best;
@@ -447,7 +501,19 @@
         }
       }
 
-      if (Math.hypot(x - this.level.exit.x, y - this.level.exit.y) <= 48) {
+      if (this.level.stabilizer) {
+        const st = this.level.stabilizer;
+        if (Math.hypot(x - st.x, y - st.y) <= 44) {
+          if (Math.hypot(pc.x - st.x, pc.y - st.y) <= reach) {
+            this._activateStabilizer();
+          } else {
+            this._setNotice(`Move closer to ${st.label} to activate it!`);
+          }
+          return;
+        }
+      }
+
+      if (this.level.exit && Math.hypot(x - this.level.exit.x, y - this.level.exit.y) <= 48) {
         if (this.exitUnlocked && Math.hypot(pc.x - this.level.exit.x, pc.y - this.level.exit.y) <= reach) {
           this._triggerVictory();
         } else if (!this.exitUnlocked) {
@@ -462,6 +528,8 @@
       } else if (target.kind === 'splitter') {
         this.selectedSplitterId = target.obj.id;
         this._shiftSplitter(target.obj);
+      } else if (target.kind === 'stabilizer') {
+        this._activateStabilizer();
       } else if (target.kind === 'exit') {
         if (this.exitUnlocked) {
           this._triggerVictory();
@@ -469,6 +537,40 @@
           this._setNotice('Channel waves are still unstable! Cancel ripples first.');
           this.audio.playFailedAlignment();
         }
+      }
+    }
+
+    _activateStabilizer() {
+      const st = this.level.stabilizer;
+      if (!st || this.level.stabilizerActivated) return;
+      if (!this.waveSolution.allCancelled) {
+        this._setNotice('All required channels must be cancelled before locking the stabilizer!');
+        this.audio.playFailedAlignment();
+        return;
+      }
+
+      this.level.stabilizerActivated = true;
+      if (this.level.enginePulse) {
+        this.level.enginePulse.locked = true;
+      }
+      this.player.triggerActionAnim('interact', 0.4);
+      this.audio.playWaveCancel();
+      this.particles.spawnBurst(st.x, st.y - 16, '#68E4E0', 22);
+
+      if (st.isFinalCore) {
+        // Level 5 Final Restoration Sequence: halt ballasts, dissolve ripples, glow steadily
+        this.level.ballasts.forEach((b) => b.halt());
+        this.coreRestored = true;
+        this.coreRestoreTimer = 0;
+        this.player.setOutcome('victory');
+        this.audio.playLevelComplete();
+        if (this.level.centralCore) {
+          this.particles.spawnBurst(this.level.centralCore.x, this.level.centralCore.y, '#68E4E0', 36);
+        }
+        this._setNotice('THE INTERFEROMETER IS RESTORED!');
+      } else {
+        this.exitUnlocked = true;
+        this._setNotice(`${st.label} locked! Exit Hatch unlocked.`);
       }
     }
 

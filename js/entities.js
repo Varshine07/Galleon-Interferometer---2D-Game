@@ -177,12 +177,17 @@
       this.warningDuration = def.warningDuration ?? 1.45;
       this.cooldownDuration = def.cooldownDuration ?? 0.95;
 
-      this.state = 'patrol'; // 'patrol' | 'warning' | 'surge' | 'cooldown'
+      this.state = 'patrol'; // 'patrol' | 'warning' | 'surge' | 'cooldown' | 'halted'
       this.stateTimer = 0;
       this.dangerZone = { x1: this.railMinX - 24, x2: this.railMaxX + 24 };
     }
 
+    halt() {
+      this.state = 'halted';
+    }
+
     update(dt, audio, player) {
+      if (this.state === 'halted') return;
       this.stateTimer += dt;
 
       if (this.state === 'patrol') {

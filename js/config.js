@@ -10,8 +10,8 @@
   GG.CONFIG = {
     WIDTH: 1280,
     HEIGHT: 720,
-    VERSION: '1.0.0',
-    PLAYABLE_LEVEL_IDS: [1, 2],
+    VERSION: '2.0.0',
+    PLAYABLE_LEVEL_IDS: [1, 2, 3, 4, 5],
 
     PALETTE: {
       abyssNavy: '#071B2B',
