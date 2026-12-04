@@ -8,10 +8,6 @@
 
   const GG = (global.GalleonGame = global.GalleonGame || {});
 
-  function rectsOverlap(a, b) {
-    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
-  }
-
   class PlayerController {
     constructor(spawnX, spawnY) {
       this.x = spawnX;
@@ -142,7 +138,7 @@
 
       // Check stealth cover status
       const pBox = this.getHitbox();
-      const inAlcove = levelState.hideAlcoves.some((alc) => rectsOverlap(pBox, alc));
+      const inAlcove = levelState.hideAlcoves.some((alc) => GG.rectsOverlap(pBox, alc));
       this.hidden = this.crouching && inAlcove;
 
       // Determine active animation state
@@ -264,7 +260,7 @@
       if (this.state !== 'surge') return false;
       const pBox = player.getHitbox();
       const cBox = this.getCollisionRect();
-      return rectsOverlap(pBox, cBox);
+      return GG.rectsOverlap(pBox, cBox);
     }
   }
 
@@ -345,5 +341,4 @@
   GG.PlayerController = PlayerController;
   GG.CannonBallast = CannonBallast;
   GG.AmbientParticles = AmbientParticles;
-  GG.rectsOverlap = rectsOverlap;
 })(window);
