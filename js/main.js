@@ -287,6 +287,9 @@
 
       // 2. Player movement & ladder climbing
       this.player.update(dt, this.input, this.level, this.audio);
+      if (Math.abs(this.player.vx) > 20 && !this.player.crouching && Math.random() < dt * 7) {
+        this.particles.spawnRipple(this.player.x, this.player.y - 2, 24, 'rgba(104, 228, 224, 0.75)');
+      }
 
       // 3. Smooth visual interpolation on mirrors & splitters
       this.interferometer.updateVisualInterpolation(this.level, dt);

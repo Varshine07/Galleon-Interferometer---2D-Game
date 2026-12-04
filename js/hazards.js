@@ -101,6 +101,7 @@
     constructor(count = 46) {
       this.bubbles = [];
       this.sparks = [];
+      this.ripples = [];
       for (let i = 0; i < count; i++) {
         this.bubbles.push({
           x: Math.random() * 1280,
@@ -131,6 +132,18 @@
       }
     }
 
+    spawnRipple(x, y, maxR = 28, color = '#68E4E0') {
+      this.ripples.push({
+        x,
+        y,
+        r: 4,
+        maxR,
+        life: 0.45,
+        maxLife: 0.45,
+        color,
+      });
+    }
+
     update(dt, time) {
       for (const b of this.bubbles) {
         b.y -= b.vy * dt;
@@ -149,10 +162,27 @@
         s.life -= dt;
         if (s.life <= 0) this.sparks.splice(i, 1);
       }
+
+      for (let i = this.ripples.length - 1; i >= 0; i--) {
+        const rp = this.ripples[i];
+        rp.life -= dt;
+        const t = 1 - Math.max(0, rp.life / rp.maxLife);
+        rp.r = 4 + t * (rp.maxR - 4);
+        if (rp.life <= 0) this.ripples.splice(i, 1);
+      }
     }
 
     draw(ctx) {
       ctx.save();
+      for (const rp of this.ripples) {
+        ctx.globalAlpha = Math.max(0, (rp.life / rp.maxLife) * 0.55);
+        ctx.strokeStyle = rp.color;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.34, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
       for (const b of this.bubbles) {
         ctx.strokeStyle = `rgba(182, 245, 255, ${b.alpha})`;
         ctx.lineWidth = 1;
