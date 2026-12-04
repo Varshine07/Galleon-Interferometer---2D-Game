@@ -11,6 +11,8 @@
     constructor() {
       this.canvas = document.getElementById('game-canvas');
       this.save = new GG.SaveManager();
+      this.assets = new GG.AssetLoader();
+      this.assets.preloadAll();
       this.audio = new GG.AudioManager(this.save);
       this.artwork = new GG.ArtworkFactory();
       this.solver = new GG.WavePhysicsSolver();
