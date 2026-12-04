@@ -175,12 +175,13 @@
         const completed = this.save.isLevelCompleted(id);
         const bestTime = this.save.getBestTime(id);
         const bestScore = this.save.getBestScore(id);
+        const bestRank = this.save.getBestRank(id);
 
         const card = document.createElement('div');
         card.className = `level-card ${unlocked ? 'unlocked' : 'locked'}`;
 
         const badgeClass = completed ? 'completed' : unlocked ? 'available' : 'locked';
-        const badgeText = completed ? 'Stabilized' : unlocked ? 'Unlocked' : 'Locked';
+        const badgeText = completed ? (bestRank ? `${bestRank} · Stabilized` : 'Stabilized') : unlocked ? 'Unlocked' : 'Locked';
 
         card.innerHTML = `
           <div>
@@ -394,7 +395,7 @@
       document.getElementById('victory-stats').innerHTML = `
         <div class="stat-tile"><span>Clear Time</span><strong>${timeSec.toFixed(1)}s</strong></div>
         <div class="stat-tile"><span>Stability</span><strong>${Math.round(stabilityPct)}%</strong></div>
-        <div class="stat-tile"><span>Score</span><strong>${record.score}</strong></div>
+        <div class="stat-tile"><span>Score · Rank</span><strong>${record.score} (${record.rank || 'Gold'})</strong></div>
       `;
 
       this.showScreen('victory');

@@ -15,6 +15,7 @@
       completedLevels: [],
       bestTimes: {},      // { [levelId]: seconds }
       bestScores: {},     // { [levelId]: score }
+      bestRanks: {},      // { [levelId]: 'Gold' | 'Silver' | 'Bronze' }
       audioSettings: {
         sfxVolume: 0.75,
         muted: false,
@@ -48,6 +49,7 @@
           completedLevels: Array.isArray(parsed.completedLevels) ? parsed.completedLevels : [],
           bestTimes: parsed.bestTimes && typeof parsed.bestTimes === 'object' ? parsed.bestTimes : {},
           bestScores: parsed.bestScores && typeof parsed.bestScores === 'object' ? parsed.bestScores : {},
+          bestRanks: parsed.bestRanks && typeof parsed.bestRanks === 'object' ? parsed.bestRanks : {},
         };
       } catch (_err) {
         return defaults;
@@ -103,12 +105,29 @@
         this.data.bestScores[levelId] = computedScore;
       }
 
+      const rank = stabilityPct >= 85 && timeSeconds <= 75
+        ? 'Gold'
+        : stabilityPct >= 60
+          ? 'Silver'
+          : 'Bronze';
+      const order = { Gold: 3, Silver: 2, Bronze: 1 };
+      const prevRank = this.data.bestRanks[levelId];
+      if (!prevRank || order[rank] > (order[prevRank] || 0)) {
+        this.data.bestRanks[levelId] = rank;
+      }
+
       this.save();
       return {
         score: computedScore,
+        rank,
         bestTime: this.data.bestTimes[levelId],
         bestScore: this.data.bestScores[levelId],
+        bestRank: this.data.bestRanks[levelId],
       };
+    }
+
+    getBestRank(levelId) {
+      return this.data.bestRanks[levelId] ?? null;
     }
 
     getBestTime(levelId) {
