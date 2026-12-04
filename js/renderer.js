@@ -225,15 +225,11 @@
         ctx.lineTo(seg.x2, seg.y2);
         ctx.stroke();
 
-        // Travelling sine wave along the segment reflecting exact phase!
+        // Travelling sine wave along the segment reflecting exact phase (fast layered glow without shadowBlur)
         const phaseRad = (seg.phaseDeg * Math.PI) / 180;
         const waveAmp = 4 + seg.amp * 5.5;
-        ctx.strokeStyle = baseColor;
-        ctx.lineWidth = 2.6;
-        ctx.shadowColor = baseColor;
-        ctx.shadowBlur = 10;
         ctx.beginPath();
-        const step = 8;
+        const step = 10;
         for (let d = 0; d <= len; d += step) {
           const offset = Math.sin(d * 0.085 - time * 9.5 + phaseRad) * waveAmp;
           const px = seg.x1 + ux * d + nx * offset;
@@ -241,10 +237,15 @@
           if (d === 0) ctx.moveTo(px, py);
           else ctx.lineTo(px, py);
         }
+        ctx.strokeStyle = isInverted ? 'rgba(71, 184, 255, 0.34)' : 'rgba(104, 228, 224, 0.36)';
+        ctx.lineWidth = 6.5;
+        ctx.stroke();
+
+        ctx.strokeStyle = baseColor;
+        ctx.lineWidth = 2.4;
         ctx.stroke();
 
         // Travelling energy pulses
-        ctx.shadowBlur = 0;
         ctx.fillStyle = coreColor;
         const pulseSpacing = 90;
         const shift = (time * 165) % pulseSpacing;

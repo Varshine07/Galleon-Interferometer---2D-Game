@@ -183,57 +183,76 @@
     ctx.restore();
   }
 
-  function drawGear(ctx, cx, cy, outerR, teeth, rot, colorMode = 'brass') {
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(rot);
+  const gearSpriteCache = {};
+
+  function getGearSprite(outerR, teeth, colorMode = 'brass') {
+    const key = `${outerR}_${teeth}_${colorMode}`;
+    if (gearSpriteCache[key]) return gearSpriteCache[key];
+
+    const size = Math.ceil(outerR * 2 + 16);
+    const half = size / 2;
+    const off = createCanvas(size, size);
+    const octx = off.getContext('2d');
+    octx.translate(half, half);
 
     const innerR = outerR * 0.78;
     const hubR = outerR * 0.28;
-    ctx.fillStyle = colorMode === 'copper'
-      ? makeCopperGradient(ctx, -outerR, -outerR, outerR, outerR)
-      : makeBrassGradient(ctx, -outerR, -outerR, outerR, outerR);
+    octx.fillStyle = colorMode === 'copper'
+      ? makeCopperGradient(octx, -outerR, -outerR, outerR, outerR)
+      : makeBrassGradient(octx, -outerR, -outerR, outerR, outerR);
 
-    ctx.beginPath();
+    octx.beginPath();
     for (let i = 0; i < teeth; i++) {
       const a0 = (i / teeth) * Math.PI * 2;
       const a1 = ((i + 0.25) / teeth) * Math.PI * 2;
       const a2 = ((i + 0.55) / teeth) * Math.PI * 2;
       const a3 = ((i + 0.8) / teeth) * Math.PI * 2;
-      if (i === 0) ctx.moveTo(Math.cos(a0) * innerR, Math.sin(a0) * innerR);
-      else ctx.lineTo(Math.cos(a0) * innerR, Math.sin(a0) * innerR);
-      ctx.lineTo(Math.cos(a1) * outerR, Math.sin(a1) * outerR);
-      ctx.lineTo(Math.cos(a2) * outerR, Math.sin(a2) * outerR);
-      ctx.lineTo(Math.cos(a3) * innerR, Math.sin(a3) * innerR);
+      if (i === 0) octx.moveTo(Math.cos(a0) * innerR, Math.sin(a0) * innerR);
+      else octx.lineTo(Math.cos(a0) * innerR, Math.sin(a0) * innerR);
+      octx.lineTo(Math.cos(a1) * outerR, Math.sin(a1) * outerR);
+      octx.lineTo(Math.cos(a2) * outerR, Math.sin(a2) * outerR);
+      octx.lineTo(Math.cos(a3) * innerR, Math.sin(a3) * innerR);
     }
-    ctx.closePath();
-    ctx.fill();
+    octx.closePath();
+    octx.fill();
 
-    ctx.strokeStyle = 'rgba(20, 12, 6, 0.75)';
-    ctx.lineWidth = 2;
-    ctx.stroke();
+    octx.strokeStyle = 'rgba(20, 12, 6, 0.75)';
+    octx.lineWidth = 2;
+    octx.stroke();
 
-    // Cutout spokes
-    ctx.globalCompositeOperation = 'destination-out';
+    // Cutout spokes safely inside the offscreen gear sprite
+    octx.globalCompositeOperation = 'destination-out';
     for (let s = 0; s < 5; s++) {
       const sa = (s / 5) * Math.PI * 2;
       const sb = ((s + 0.65) / 5) * Math.PI * 2;
-      ctx.beginPath();
-      ctx.arc(0, 0, innerR * 0.76, sa, sb);
-      ctx.arc(0, 0, hubR * 1.15, sb, sa, true);
-      ctx.closePath();
-      ctx.fill();
+      octx.beginPath();
+      octx.arc(0, 0, innerR * 0.76, sa, sb);
+      octx.arc(0, 0, hubR * 1.15, sb, sa, true);
+      octx.closePath();
+      octx.fill();
     }
-    ctx.globalCompositeOperation = 'source-over';
+    octx.globalCompositeOperation = 'source-over';
 
     // Center axle
-    ctx.fillStyle = '#382514';
-    ctx.beginPath();
-    ctx.arc(0, 0, hubR * 0.6, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#E6C278';
-    ctx.lineWidth = 2;
-    ctx.stroke();
+    octx.fillStyle = '#382514';
+    octx.beginPath();
+    octx.arc(0, 0, hubR * 0.6, 0, Math.PI * 2);
+    octx.fill();
+    octx.strokeStyle = '#E6C278';
+    octx.lineWidth = 2;
+    octx.stroke();
+
+    gearSpriteCache[key] = off;
+    return off;
+  }
+
+  function drawGear(ctx, cx, cy, outerR, teeth, rot, colorMode = 'brass') {
+    const sprite = getGearSprite(outerR, teeth, colorMode);
+    const half = sprite.width / 2;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rot);
+    ctx.drawImage(sprite, -half, -half);
     ctx.restore();
   }
 
