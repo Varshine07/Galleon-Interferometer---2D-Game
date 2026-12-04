@@ -185,6 +185,18 @@
       // 11. Underwater bubbles & sparks
       particles.draw(ctx);
 
+      // 12. Danger vignette when stability is critical or ballast is surging
+      const surging = level.ballasts.some((b) => b.state === 'surge');
+      const stab = state.stability ?? 100;
+      if (surging || stab <= 35) {
+        const intensity = surging ? 0.22 : Math.min(0.32, (35 - stab) / 95);
+        const vg = ctx.createRadialGradient(640, 360, 340, 640, 360, 740);
+        vg.addColorStop(0, 'rgba(185, 67, 67, 0)');
+        vg.addColorStop(1, `rgba(185, 67, 67, ${intensity})`);
+        ctx.fillStyle = vg;
+        ctx.fillRect(0, 0, 1280, 720);
+      }
+
       ctx.restore();
     }
 

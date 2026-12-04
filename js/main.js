@@ -205,6 +205,7 @@
             selectedSplitterId: this.selectedSplitterId,
             exitUnlocked: this.exitUnlocked,
             coreRestored: this.coreRestored,
+            stability: this.stability,
             shakeAmount: this.save.data.gameplaySettings.screenShake ? this.shakeAmount : 0,
           },
           this.totalTime
