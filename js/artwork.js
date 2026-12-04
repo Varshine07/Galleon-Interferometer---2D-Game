@@ -1155,6 +1155,22 @@
         ctx.beginPath();
         ctx.arc(-10, -18, 18, 0, Math.PI * 2);
         ctx.fill();
+
+        // Steam/bubble pressure exhaust vent & forward surge chevron
+        for (let p = 0; p < 3; p++) {
+          const rise = ((time * 42 + p * 11) % 24);
+          ctx.fillStyle = `rgba(210, 245, 255, ${0.55 - rise / 48})`;
+          ctx.beginPath();
+          ctx.arc(-26 - p * 4, -8 - rise, 3 + rise * 0.12, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.strokeStyle = state === 'surge' ? '#FF7575' : '#E7A33B';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(46, -10);
+        ctx.lineTo(56, 0);
+        ctx.lineTo(46, 10);
+        ctx.stroke();
       }
       ctx.restore();
       ctx.restore();
