@@ -1,6 +1,7 @@
 /**
  * player.js
- * Underwater salvager movement, ladder traversal, stealth crouch, and 10 animation states.
+ * Underwater salvager movement, trap-proof ladder climbing, stealth hiding,
+ * solid obstacle resolution, and all 13 character animation states.
  */
 (function (global) {
   'use strict';
@@ -18,8 +19,12 @@
       this.hidden = false;
       this.onLadder = false;
 
+      // 13 distinct animation states:
+      // idle, walkLeft, walkRight, turn, crouch, hide, interact,
+      // operateSwitch, shiftSplitter, lookAround, startled, victory, defeat
       this.animState = 'idle';
       this.animTimer = 0;
+      this.idleElapsed = 0;
       this.actionLockTimer = 0;
       this.turnTimer = 0;
       this.lockedOutcome = null; // 'victory' | 'defeat' | null
@@ -30,6 +35,7 @@
       this.animState = animName;
       this.actionLockTimer = duration;
       this.animTimer = 0;
+      this.idleElapsed = 0;
     }
 
     setOutcome(outcome) {
@@ -41,6 +47,7 @@
     toggleCrouch() {
       if (this.lockedOutcome || this.onLadder) return false;
       this.crouching = !this.crouching;
+      this.idleElapsed = 0;
       return true;
     }
 
@@ -85,51 +92,83 @@
       if (input.isDown('KeyW') || input.isDown('ArrowUp')) moveY -= 1;
       if (input.isDown('KeyS') || input.isDown('ArrowDown')) moveY += 1;
 
-      // Check ladder overlap
       const ladder = levelState.ladders.find(
         (l) => Math.abs(this.x - l.x) <= 28 && this.y >= l.y1 - 8 && this.y <= l.y2 + 12
       );
 
       const prevY = this.y;
-      if (ladder && moveY !== 0) {
+      const pushingPastEnd =
+        ladder &&
+        !this.onLadder &&
+        ((moveY < 0 && Math.abs(this.y - ladder.y1) <= 1) ||
+         (moveY > 0 && Math.abs(this.y - ladder.y2) <= 1));
+
+      if (ladder && moveY !== 0 && !pushingPastEnd) {
         this.onLadder = true;
         this.crouching = false;
         this.x += (ladder.x - this.x) * Math.min(1, dt * 12);
         this.y = Math.max(ladder.y1, Math.min(ladder.y2, this.y + moveY * cfg.climbSpeed * dt));
 
-        // If holding left/right while crossing a deck or reaching ladder top/bottom, step onto it cleanly
         if (moveX !== 0) {
-          const crossedPlat = levelState.platforms.find((p) => {
+          const targetPlat = levelState.platforms.find((p) => {
             if (this.x < p.x - 6 || this.x > p.x + p.w + 6) return false;
-            return (prevY > p.y && this.y <= p.y) || (prevY < p.y && this.y >= p.y) || Math.abs(this.y - p.y) <= 10;
+            const crossed = (prevY > p.y && this.y <= p.y) || (prevY < p.y && this.y >= p.y);
+            const atTopOrBottomStop =
+              Math.abs(this.y - p.y) <= 8 &&
+              ((moveY < 0 && Math.abs(this.y - ladder.y1) <= 2) ||
+               (moveY > 0 && Math.abs(this.y - ladder.y2) <= 2));
+            return (crossed && Math.abs(prevY - p.y) > 2) || atTopOrBottomStop;
           });
-          if (crossedPlat && Math.abs(prevY - crossedPlat.y) > 4) {
-            this.y = crossedPlat.y;
+          if (targetPlat) {
+            this.y = targetPlat.y;
             this.onLadder = false;
           }
         }
       } else if (this.onLadder) {
-        // Snap off ladder onto nearest platform (generous 32px catch window) when walking horizontally
-        const snappedPlat = GG.Collision.findSupportingPlatform(this.x, this.y, levelState.platforms, 32);
-        if (snappedPlat && moveX !== 0) {
-          this.y = snappedPlat.y;
+        const restingPlat = GG.Collision.findSupportingPlatform(this.x, this.y, levelState.platforms, 4);
+        if (restingPlat && moveY === 0) {
+          this.y = restingPlat.y;
           this.onLadder = false;
+        } else if (moveX !== 0) {
+          const snappedPlat = GG.Collision.findSupportingPlatform(this.x, this.y, levelState.platforms, 54);
+          if (snappedPlat) {
+            this.y = snappedPlat.y;
+            this.onLadder = false;
+          } else {
+            const nearestPlat = GG.Collision.findSupportingPlatform(this.x, this.y, levelState.platforms, 600);
+            if (nearestPlat) {
+              const dir = nearestPlat.y > this.y ? 1 : -1;
+              this.y += dir * cfg.climbSpeed * 1.4 * dt;
+              if (Math.abs(this.y - nearestPlat.y) <= 14) {
+                this.y = nearestPlat.y;
+                this.onLadder = false;
+              }
+            } else {
+              this.onLadder = false;
+            }
+          }
         }
       }
 
       if (!this.onLadder) {
         const speed = this.crouching ? cfg.crouchSpeed : cfg.walkSpeed;
         this.vx = moveX * speed;
-        const nextX = Math.max(36, Math.min(GG.CONFIG.WIDTH - 36, this.x + this.vx * dt));
+        let nextX = Math.max(36, Math.min(GG.CONFIG.WIDTH - 36, this.x + this.vx * dt));
 
-        // Keep player on current platform bounds if walking on elevated deck
         const currentPlat = GG.Collision.findSupportingPlatform(this.x, this.y, levelState.platforms, 12);
         if (currentPlat) {
-          this.x = Math.max(currentPlat.x + 16, Math.min(currentPlat.x + currentPlat.w - 16, nextX));
+          nextX = Math.max(currentPlat.x + 16, Math.min(currentPlat.x + currentPlat.w - 16, nextX));
           this.y = currentPlat.y;
-        } else {
-          this.x = nextX;
         }
+
+        const pHeight = this.crouching ? cfg.crouchHeight : cfg.standHeight;
+        this.x = GG.Collision.resolveHorizontalObstacles(
+          nextX,
+          this.y,
+          cfg.width,
+          pHeight,
+          levelState.solidObstacles
+        );
 
         if (moveX !== 0) {
           const newFacing = moveX > 0 ? 1 : -1;
@@ -137,24 +176,38 @@
             this.facing = newFacing;
             this.turnTimer = 0.14;
           }
-          audio.playFootstep(this.crouching);
+          if (audio) audio.playFootstep(this.crouching);
         }
+      } else {
+        this.vx = 0;
       }
 
-      // Check stealth cover status
+      // Stealth hiding status inside cargo covers
       const pBox = this.getHitbox();
       const inAlcove = levelState.hideAlcoves.some((alc) => GG.rectsOverlap(pBox, alc));
       this.hidden = this.crouching && inAlcove;
 
-      // Determine active animation state
+      // Track idle time for ambient lookAround animation
+      const isMoving = Math.abs(moveX) > 0 || (this.onLadder && Math.abs(moveY) > 0);
+      if (isMoving || this.crouching || this.actionLockTimer > 0) {
+        this.idleElapsed = 0;
+      } else {
+        this.idleElapsed += dt;
+      }
+
+      // Select active state across all 13 animations
       if (this.actionLockTimer > 0) {
-        // Keep triggered interaction/startled animation
+        // Maintain triggered interaction or startled pose
       } else if (this.turnTimer > 0) {
         this.animState = 'turn';
+      } else if (this.hidden) {
+        this.animState = 'hide';
       } else if (this.crouching) {
         this.animState = 'crouch';
-      } else if (Math.abs(moveX) > 0 || (this.onLadder && Math.abs(moveY) > 0)) {
-        this.animState = 'walk';
+      } else if (isMoving) {
+        this.animState = this.facing < 0 ? 'walkLeft' : 'walkRight';
+      } else if (this.idleElapsed >= 3.2 && this.idleElapsed % 5.0 >= 3.2 && this.idleElapsed % 5.0 <= 4.4) {
+        this.animState = 'lookAround';
       } else {
         this.animState = 'idle';
       }
