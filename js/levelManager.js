@@ -180,6 +180,143 @@
     };
   }
 
+  function buildLevel2() {
+    return {
+      id: 2,
+      name: 'The Twin Channels',
+      difficulty: 'Medium-Hard',
+      subtitle: LEVEL_CATALOG[1].subtitle,
+      objective: LEVEL_CATALOG[1].objective,
+      theme: 'channels',
+      spawn: { x: 90, y: 580 },
+      stabilityDrainRate: 2.2,
+      recoveryRate: 13,
+      clashDrainMultiplier: 1.5,
+      strictNoLeaks: false,
+      hasCoreSync: false,
+      stabilizerActivated: false,
+      stabilizer: null,
+      enginePulse: null,
+      platforms: [
+        { x1: 40, x2: 1240, y: 580, label: 'Lower Conduit Deck' },
+        { x1: 185, x2: 1190, y: 390, label: 'Upper Valve Catwalk' },
+      ],
+      ladders: [
+        { x: 215, y1: 390, y2: 580 },
+        { x: 770, y1: 390, y2: 580 },
+        { x: 1160, y1: 390, y2: 580 },
+      ],
+      solidObstacles: [
+        { x: 920, y: 532, w: 46, h: 48, kind: 'crate', label: 'Reinforced Bulkhead Chest' },
+      ],
+      coverZones: [
+        { x1: 455, x2: 535, y1: 475, y2: 580, label: 'Lower Pipe Niche' },
+        { x1: 955, x2: 1025, y1: 285, y2: 390, label: 'Catwalk Valve Alcove' },
+      ],
+      emitters: [
+        { id: 'E1', x: 120, y: 500, dirDeg: 0, amp: 1.0, phaseDeg: 0 },
+        { id: 'E2', x: 730, y: 315, dirDeg: 0, amp: 1.0, phaseDeg: 0 },
+      ],
+      splitters: [
+        makeSplitter('S1', 300, 500, [
+          {
+            name: 'PASS (0°)',
+            type: 'pass',
+            outputs: [{ dirDeg: 0, ampScale: 1.0, phaseOffset: 0 }],
+          },
+          {
+            name: 'IN-PHASE (0° / 0°)',
+            type: 'split',
+            outputs: [
+              { dirDeg: -90, ampScale: 0.707, phaseOffset: 0 },
+              { dirDeg: 0, ampScale: 0.707, phaseOffset: 0 },
+            ],
+          },
+          {
+            name: 'ANTI-PHASE (0° / 180°)',
+            type: 'anti',
+            outputs: [
+              { dirDeg: -90, ampScale: 0.707, phaseOffset: 0 },
+              { dirDeg: 0, ampScale: 0.707, phaseOffset: 180 },
+            ],
+          },
+        ], 0),
+        makeSplitter('S2', 860, 315, [
+          {
+            name: 'PASS (0°)',
+            type: 'pass',
+            outputs: [{ dirDeg: 0, ampScale: 1.0, phaseOffset: 0 }],
+          },
+          {
+            name: 'ANTI-PHASE (0° / 180°)',
+            type: 'anti',
+            outputs: [
+              { dirDeg: -90, ampScale: 0.707, phaseOffset: 0 },
+              { dirDeg: 0, ampScale: 0.707, phaseOffset: 180 },
+            ],
+          },
+          {
+            name: 'IN-PHASE (0° / 0°)',
+            type: 'split',
+            outputs: [
+              { dirDeg: -90, ampScale: 0.707, phaseOffset: 0 },
+              { dirDeg: 0, ampScale: 0.707, phaseOffset: 0 },
+            ],
+          },
+        ], 0),
+      ],
+      mirrors: [
+        makeMirror('M1', 300, 270, 45),
+        makeMirror('M2', 620, 500, 45),
+        makeMirror('M3', 860, 145, 45),
+        makeMirror('M4', 1110, 315, 45),
+      ],
+      switches: [
+        { id: 'SW1', x: 380, y: 545, targetMirrorId: 'M1', toggleCount: 0 },
+        { id: 'SW2', x: 560, y: 545, targetMirrorId: 'M2', toggleCount: 0 },
+        { id: 'SW3', x: 935, y: 355, targetMirrorId: 'M3', toggleCount: 0 },
+        { id: 'SW4', x: 1045, y: 355, targetMirrorId: 'M4', toggleCount: 0 },
+      ],
+      chambers: [
+        { id: 'CH1', x: 620, y: 270, label: 'Fore Twin Channel' },
+        { id: 'CH2', x: 1110, y: 145, label: 'Aft Twin Channel' },
+      ],
+      ballasts: [
+        new GG.CannonBallast({
+          id: 'B1',
+          x: 720,
+          y: 578,
+          minX: 395,
+          maxX: 840,
+          dir: -1,
+          patrolSpeed: 88,
+          surgeSpeed: 215,
+          warningTime: 0.9,
+          surgeTime: 1.0,
+          cooldownTime: 2.0,
+          width: 48,
+          height: 36,
+        }),
+        new GG.CannonBallast({
+          id: 'B2',
+          x: 1090,
+          y: 388,
+          minX: 800,
+          maxX: 1130,
+          dir: -1,
+          patrolSpeed: 84,
+          surgeSpeed: 205,
+          warningTime: 0.95,
+          surgeTime: 1.0,
+          cooldownTime: 2.1,
+          width: 46,
+          height: 34,
+        }),
+      ],
+      exit: { x: 1190, y: 536 },
+    };
+  }
+
   class LevelManager {
     getCatalog() {
       return LEVEL_CATALOG.map((item) => ({ ...item }));
@@ -191,6 +328,8 @@
 
     createLevel(levelId) {
       switch (levelId) {
+        case 2:
+          return buildLevel2();
         case 1:
         default:
           return buildLevel1();
