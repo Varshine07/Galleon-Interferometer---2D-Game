@@ -49,7 +49,7 @@
       story:
         'High-pressure brass conduits crisscross this sunken junction. Stray ripples colliding with corroded ribs destabilize the chamber instantly—every splitter and relay mirror must lock cleanly into dual interference chambers.',
       objective:
-        'Route E1 & E2 cleanly through S1-S3 and Mirrors M1-M5 into CH1 & CH2 with zero wall leaks, evade dual ballasts, and exit.',
+        'Route E1 & E2 cleanly through S1-S3 and Mirrors M1-M6 into CH1 & CH2 with zero wall leaks, evade dual ballasts, and exit.',
       badge: 'CHAMBER 04 · THE DEPTH JUNCTION',
     },
     {
@@ -453,6 +453,159 @@
     };
   }
 
+  function buildLevel4() {
+    return {
+      id: 4,
+      name: 'The Depth Junction',
+      difficulty: 'Very Hard',
+      subtitle: LEVEL_CATALOG[3].subtitle,
+      objective: LEVEL_CATALOG[3].objective,
+      theme: 'junction',
+      spawn: { x: 85, y: 600 },
+      stabilityDrainRate: 2.8,
+      recoveryRate: 12,
+      clashDrainMultiplier: 1.55,
+      strictNoLeaks: true,
+      hasCoreSync: false,
+      stabilizerActivated: false,
+      stabilizer: null,
+      enginePulse: null,
+      platforms: [
+        { x: 40, y: 600, w: 1200, h: 16, label: 'Lower Junction Deck' },
+        { x: 160, y: 415, w: 1010, h: 14, label: 'Mid Junction Catwalk' },
+        { x: 240, y: 235, w: 920, h: 14, label: 'High Relay Catwalk' },
+      ],
+      ladders: [
+        { x: 190, y1: 415, y2: 600 },
+        { x: 910, y1: 415, y2: 600 },
+        { x: 1125, y1: 415, y2: 600 },
+        { x: 270, y1: 235, y2: 415 },
+        { x: 990, y1: 235, y2: 415 },
+      ],
+      solidObstacles: [
+        { x: 34, y: 556, w: 26, h: 44, kind: 'crate', label: 'Port Bulkhead Timber' },
+        { x: 1015, y: 552, w: 44, h: 48, kind: 'crate', label: 'Aft Junction Crate' },
+      ],
+      hideAlcoves: [
+        { x: 820, y: 495, w: 76, h: 105, label: 'Lower Junction Alcove' },
+        { x: 500, y: 310, w: 76, h: 105, label: 'Mid Relay Alcove' },
+      ],
+      emitters: [
+        { id: 'E1', x: 115, y: 515, dirDeg: 0, amp: 1.0, phaseDeg: 0 },
+        { id: 'E2', x: 855, y: 160, dirDeg: 0, amp: 1.0, phaseDeg: 0 },
+      ],
+      splitters: [
+        makeSplitter('S1', 295, 515, [
+          {
+            name: 'PASS (0°)',
+            type: 'pass',
+            outputs: [{ dirDeg: 0, ampScale: 1.0, phaseOffset: 0 }],
+          },
+          {
+            name: 'IN-PHASE BRANCH (0° / 0°)',
+            type: 'split',
+            outputs: [
+              { dirDeg: -90, ampScale: 0.707, phaseOffset: 0 },
+              { dirDeg: 0, ampScale: 0.707, phaseOffset: 0 },
+            ],
+          },
+          {
+            name: 'ANTI-BRANCH (0° / 180°)',
+            type: 'anti',
+            outputs: [
+              { dirDeg: -90, ampScale: 0.707, phaseOffset: 0 },
+              { dirDeg: 0, ampScale: 0.707, phaseOffset: 180 },
+            ],
+          },
+        ], 0),
+        makeSplitter('S2', 455, 345, [
+          {
+            name: 'DIVERT DOWN (90°)',
+            type: 'divert',
+            outputs: [{ dirDeg: 90, ampScale: 1.0, phaseOffset: 0 }],
+          },
+          {
+            name: 'FORWARD RELAY (0°)',
+            type: 'pass',
+            outputs: [{ dirDeg: 0, ampScale: 1.0, phaseOffset: 0 }],
+          },
+        ], 0),
+        makeSplitter('S3', 945, 160, [
+          {
+            name: 'PASS (0°)',
+            type: 'pass',
+            outputs: [{ dirDeg: 0, ampScale: 1.0, phaseOffset: 0 }],
+          },
+          {
+            name: 'ANTI-BRANCH (0° / 180°)',
+            type: 'anti',
+            outputs: [
+              { dirDeg: 0, ampScale: 0.707, phaseOffset: 0 },
+              { dirDeg: 90, ampScale: 0.707, phaseOffset: 180 },
+            ],
+          },
+          {
+            name: 'IN-PHASE BRANCH (0° / 0°)',
+            type: 'split',
+            outputs: [
+              { dirDeg: 0, ampScale: 0.707, phaseOffset: 0 },
+              { dirDeg: 90, ampScale: 0.707, phaseOffset: 0 },
+            ],
+          },
+        ], 0),
+      ],
+      mirrors: [
+        makeMirror('M1', 295, 345, 45),
+        makeMirror('M2', 765, 515, 45),
+        makeMirror('M3', 665, 345, 45),
+        makeMirror('M4', 765, 165, 315),
+        makeMirror('M5', 1125, 160, 315),
+        makeMirror('M6', 945, 345, 315),
+      ],
+      switches: [
+        { id: 'SW1', x: 355, y: 565, targetMirrorId: 'M1', toggleCount: 0 },
+        { id: 'SW2', x: 700, y: 565, targetMirrorId: 'M2', toggleCount: 0 },
+        { id: 'SW3', x: 610, y: 380, targetMirrorId: 'M3', toggleCount: 0 },
+        { id: 'SW4', x: 805, y: 200, targetMirrorId: 'M4', toggleCount: 0 },
+        { id: 'SW5', x: 1070, y: 200, targetMirrorId: 'M5', toggleCount: 0 },
+        { id: 'SW6', x: 875, y: 380, targetMirrorId: 'M6', toggleCount: 0 },
+      ],
+      chambers: [
+        { id: 'CH1', x: 665, y: 165, label: 'Deep Port Relay Chamber' },
+        { id: 'CH2', x: 1125, y: 345, label: 'Deep Starboard Relay Chamber' },
+      ],
+      ballasts: [
+        new GG.CannonBallast({
+          id: 'B1',
+          railMinX: 430,
+          railMaxX: 980,
+          y: 574,
+          startX: 920,
+          startDir: -1,
+          patrolSpeed: 98,
+          surgeSpeed: 390,
+          patrolDuration: 2.8,
+          warningDuration: 1.25,
+          cooldownDuration: 0.9,
+        }),
+        new GG.CannonBallast({
+          id: 'B2',
+          railMinX: 340,
+          railMaxX: 960,
+          y: 389,
+          startX: 420,
+          startDir: 1,
+          patrolSpeed: 95,
+          surgeSpeed: 380,
+          patrolDuration: 2.9,
+          warningDuration: 1.25,
+          cooldownDuration: 0.95,
+        }),
+      ],
+      exit: { x: 1185, y: 556 },
+    };
+  }
+
   class LevelManager {
     getCatalog() {
       return LEVEL_CATALOG.map((item) => ({ ...item }));
@@ -464,6 +617,8 @@
 
     createLevel(levelId) {
       switch (levelId) {
+        case 4:
+          return buildLevel4();
         case 3:
           return buildLevel3();
         case 2:
