@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0B3548"/>
+      <stop offset="55%" stop-color="#071B2B"/>
+      <stop offset="100%" stop-color="#04101B"/>
+    </linearGradient>
+    <linearGradient id="ray" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#68E4E0" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#071B2B" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#sea)"/>
+  <polygon points="140,0 260,0 440,720 260,720" fill="url(#ray)"/>
+  <polygon points="560,0 710,0 910,720 710,720" fill="url(#ray)"/>
+  <path d="M90 0 Q130 360 100 720 L135 720 Q165 360 125 0 Z" fill="#18242C" stroke="#87583F" stroke-width="2"/>
+  <path d="M590 0 Q630 360 600 720 L635 720 Q665 360 625 0 Z" fill="#18242C" stroke="#87583F" stroke-width="2"/>
+  <path d="M1080 0 Q1120 360 1090 720 L1125 720 Q1155 360 1115 0 Z" fill="#18242C" stroke="#87583F" stroke-width="2"/>
+  <rect y="74" width="1280" height="12" fill="#6C422E"/>
+  <circle cx="340" cy="145" r="38" fill="#0B3E52" stroke="#B58A4A" stroke-width="7"/>
+  <circle cx="940" cy="145" r="38" fill="#0B3E52" stroke="#B58A4A" stroke-width="7"/>
+</svg>
