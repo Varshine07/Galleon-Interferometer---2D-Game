@@ -136,7 +136,15 @@
         this.gameState.elapsedLevelTime,
         this.gameState.stability
       );
-      this.hud.showVictory(this.currentLevel, record, this.currentLevel.id === 5);
+      this.hud.showVictory(
+        this.currentLevel,
+        {
+          ...record,
+          timeSec: this.gameState.elapsedLevelTime,
+          stabilityPct: Math.round(this.gameState.stability),
+        },
+        this.currentLevel.id === 5
+      );
     }
 
     _triggerGameOver(reason) {
