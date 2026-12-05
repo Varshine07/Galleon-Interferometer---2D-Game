@@ -38,7 +38,7 @@
       story:
         'Huge brass flywheels churn the flooded engine bay. Every 7 seconds, an Engine Pulse flips Mirror M2’s reflected phase by 180°—requiring you to align the grid and trigger the Stabilizer before exiting.',
       objective:
-        'Configure S1/S2 & Mirrors M1-M3, press [E] on the Harmonic Stabilizer while all chambers are cancelled, then escape via the upper hatch.',
+        'Configure S1/S2 & Mirrors M1-M4, press [E] on the Harmonic Stabilizer while all chambers are cancelled, then escape via the aft hatch.',
       badge: 'CHAMBER 03 · THE ENGINE CHAMBER',
     },
     {
@@ -107,8 +107,8 @@
       stabilizer: null,
       enginePulse: null,
       platforms: [
-        { x1: 40, x2: 1240, y: 560, label: 'Cargo Deck' },
-        { x1: 545, x2: 920, y: 410, label: 'Upper Catwalk' },
+        { x: 40, y: 560, w: 1200, h: 16, label: 'Cargo Deck' },
+        { x: 545, y: 410, w: 375, h: 14, label: 'Upper Catwalk' },
       ],
       ladders: [
         { x: 575, y1: 410, y2: 560 },
@@ -117,8 +117,8 @@
       solidObstacles: [
         { x: 34, y: 516, w: 30, h: 44, kind: 'crate', label: 'Port Cargo Crate' },
       ],
-      coverZones: [
-        { x1: 642, x2: 734, y1: 455, y2: 560, label: 'Bulkhead Alcove' },
+      hideAlcoves: [
+        { x: 642, y: 455, w: 92, h: 105, label: 'Bulkhead Alcove' },
       ],
       emitters: [
         { id: 'E1', x: 220, y: 465, dirDeg: 0, amp: 1.0, phaseDeg: 0 },
@@ -162,18 +162,16 @@
       ballasts: [
         new GG.CannonBallast({
           id: 'B1',
-          x: 880,
-          y: 558,
-          minX: 605,
-          maxX: 935,
-          dir: -1,
+          railMinX: 605,
+          railMaxX: 935,
+          y: 534,
+          startX: 880,
+          startDir: -1,
           patrolSpeed: 68,
-          surgeSpeed: 170,
-          warningTime: 1.05,
-          surgeTime: 1.1,
-          cooldownTime: 2.3,
-          width: 48,
-          height: 36,
+          surgeSpeed: 280,
+          patrolDuration: 3.4,
+          warningDuration: 1.5,
+          cooldownDuration: 1.2,
         }),
       ],
       exit: { x: 1165, y: 516 },
@@ -198,8 +196,8 @@
       stabilizer: null,
       enginePulse: null,
       platforms: [
-        { x1: 40, x2: 1240, y: 580, label: 'Lower Conduit Deck' },
-        { x1: 185, x2: 1190, y: 390, label: 'Upper Valve Catwalk' },
+        { x: 40, y: 580, w: 1200, h: 16, label: 'Lower Conduit Deck' },
+        { x: 185, y: 390, w: 1005, h: 14, label: 'Upper Valve Catwalk' },
       ],
       ladders: [
         { x: 215, y1: 390, y2: 580 },
@@ -209,9 +207,9 @@
       solidObstacles: [
         { x: 920, y: 532, w: 46, h: 48, kind: 'crate', label: 'Reinforced Bulkhead Chest' },
       ],
-      coverZones: [
-        { x1: 455, x2: 535, y1: 475, y2: 580, label: 'Lower Pipe Niche' },
-        { x1: 955, x2: 1025, y1: 285, y2: 390, label: 'Catwalk Valve Alcove' },
+      hideAlcoves: [
+        { x: 455, y: 475, w: 80, h: 105, label: 'Lower Pipe Niche' },
+        { x: 955, y: 285, w: 70, h: 105, label: 'Catwalk Valve Alcove' },
       ],
       emitters: [
         { id: 'E1', x: 120, y: 500, dirDeg: 0, amp: 1.0, phaseDeg: 0 },
@@ -284,36 +282,174 @@
       ballasts: [
         new GG.CannonBallast({
           id: 'B1',
-          x: 720,
-          y: 578,
-          minX: 395,
-          maxX: 840,
-          dir: -1,
-          patrolSpeed: 88,
-          surgeSpeed: 215,
-          warningTime: 0.9,
-          surgeTime: 1.0,
-          cooldownTime: 2.0,
-          width: 48,
-          height: 36,
+          railMinX: 395,
+          railMaxX: 840,
+          y: 554,
+          startX: 720,
+          startDir: -1,
+          patrolSpeed: 84,
+          surgeSpeed: 330,
+          patrolDuration: 3.1,
+          warningDuration: 1.35,
+          cooldownDuration: 1.0,
         }),
         new GG.CannonBallast({
           id: 'B2',
-          x: 1090,
-          y: 388,
-          minX: 800,
-          maxX: 1130,
-          dir: -1,
-          patrolSpeed: 84,
-          surgeSpeed: 205,
-          warningTime: 0.95,
-          surgeTime: 1.0,
-          cooldownTime: 2.1,
-          width: 46,
-          height: 34,
+          railMinX: 800,
+          railMaxX: 1130,
+          y: 364,
+          startX: 1090,
+          startDir: -1,
+          patrolSpeed: 80,
+          surgeSpeed: 310,
+          patrolDuration: 3.3,
+          warningDuration: 1.35,
+          cooldownDuration: 1.0,
         }),
       ],
       exit: { x: 1190, y: 536 },
+    };
+  }
+
+  function buildLevel3() {
+    return {
+      id: 3,
+      name: 'The Engine Chamber',
+      difficulty: 'Hard',
+      subtitle: LEVEL_CATALOG[2].subtitle,
+      objective: LEVEL_CATALOG[2].objective,
+      theme: 'engine',
+      spawn: { x: 85, y: 600 },
+      stabilityDrainRate: 2.3,
+      recoveryRate: 13,
+      clashDrainMultiplier: 1.5,
+      strictNoLeaks: false,
+      hasCoreSync: false,
+      stabilizerActivated: false,
+      stabilizer: { id: 'ST1', x: 460, y: 205, label: 'Harmonic Stabilizer' },
+      enginePulse: {
+        period: 7.0,
+        halfPeriod: 3.5,
+        currentShiftDeg: 0,
+        timeRemaining: 3.5,
+        locked: false,
+      },
+      platforms: [
+        { x: 40, y: 600, w: 1200, h: 16, label: 'Bottom Engine Deck' },
+        { x: 120, y: 420, w: 1000, h: 14, label: 'Middle Gear Catwalk' },
+        { x: 300, y: 245, w: 780, h: 14, label: 'Upper Turbine Catwalk' },
+      ],
+      ladders: [
+        { x: 155, y1: 420, y2: 600 },
+        { x: 740, y1: 420, y2: 600 },
+        { x: 340, y1: 245, y2: 420 },
+        { x: 1020, y1: 245, y2: 420 },
+      ],
+      solidObstacles: [
+        { x: 34, y: 556, w: 28, h: 44, kind: 'crate', label: 'Port Ballast Housing' },
+        { x: 215, y: 376, w: 38, h: 44, kind: 'crate', label: 'Brass Gear Casing' },
+      ],
+      hideAlcoves: [
+        { x: 830, y: 495, w: 80, h: 105, label: 'Lower Flywheel Alcove' },
+        { x: 545, y: 315, w: 80, h: 105, label: 'Mid-Deck Boiler Cover' },
+      ],
+      emitters: [
+        { id: 'E1', x: 210, y: 520, dirDeg: 0, amp: 1.0, phaseDeg: 0 },
+        { id: 'E2', x: 585, y: 170, dirDeg: 0, amp: 1.0, phaseDeg: 0 },
+      ],
+      splitters: [
+        makeSplitter('S1', 390, 520, [
+          {
+            name: 'PASS (0°)',
+            type: 'pass',
+            outputs: [{ dirDeg: 0, ampScale: 1.0, phaseOffset: 0 }],
+          },
+          {
+            name: 'IN-PHASE (0° / 0°)',
+            type: 'split',
+            outputs: [
+              { dirDeg: -90, ampScale: 0.707, phaseOffset: 0 },
+              { dirDeg: 0, ampScale: 0.707, phaseOffset: 0 },
+            ],
+          },
+          {
+            name: 'ANTI-PHASE (0° / 180°)',
+            type: 'anti',
+            outputs: [
+              { dirDeg: -90, ampScale: 0.707, phaseOffset: 0 },
+              { dirDeg: 0, ampScale: 0.707, phaseOffset: 180 },
+            ],
+          },
+        ], 0),
+        makeSplitter('S2', 745, 170, [
+          {
+            name: 'PASS (0°)',
+            type: 'pass',
+            outputs: [{ dirDeg: 0, ampScale: 1.0, phaseOffset: 0 }],
+          },
+          {
+            name: 'ANTI-PHASE (0° / 180°)',
+            type: 'anti',
+            outputs: [
+              { dirDeg: 90, ampScale: 0.707, phaseOffset: 0 },
+              { dirDeg: 0, ampScale: 0.707, phaseOffset: 180 },
+            ],
+          },
+          {
+            name: 'IN-PHASE (0° / 0°)',
+            type: 'split',
+            outputs: [
+              { dirDeg: 90, ampScale: 0.707, phaseOffset: 0 },
+              { dirDeg: 0, ampScale: 0.707, phaseOffset: 0 },
+            ],
+          },
+        ], 0),
+      ],
+      mirrors: [
+        makeMirror('M1', 390, 340, 45, false),
+        makeMirror('M2', 665, 520, 45, true),
+        makeMirror('M3', 745, 290, 315, false),
+        makeMirror('M4', 965, 170, 315, false),
+      ],
+      switches: [
+        { id: 'SW1', x: 475, y: 565, targetMirrorId: 'M1', toggleCount: 0 },
+        { id: 'SW2', x: 605, y: 565, targetMirrorId: 'M2', toggleCount: 0 },
+        { id: 'SW3', x: 820, y: 385, targetMirrorId: 'M3', toggleCount: 0 },
+        { id: 'SW4', x: 920, y: 210, targetMirrorId: 'M4', toggleCount: 0 },
+      ],
+      chambers: [
+        { id: 'CH1', x: 665, y: 340, label: 'Turbine Resonance Chamber' },
+        { id: 'CH2', x: 965, y: 290, label: 'Boiler Relief Chamber' },
+      ],
+      ballasts: [
+        new GG.CannonBallast({
+          id: 'B1',
+          railMinX: 520,
+          railMaxX: 1090,
+          y: 574,
+          startX: 990,
+          startDir: -1,
+          patrolSpeed: 90,
+          surgeSpeed: 360,
+          patrolDuration: 3.0,
+          warningDuration: 1.3,
+          cooldownDuration: 0.95,
+        }),
+        new GG.CannonBallast({
+          id: 'B2',
+          railMinX: 430,
+          railMaxX: 980,
+          y: 394,
+          startX: 490,
+          startDir: 1,
+          patrolSpeed: 86,
+          surgeSpeed: 345,
+          patrolDuration: 3.1,
+          warningDuration: 1.35,
+          cooldownDuration: 1.0,
+        }),
+      ],
+      exit: { x: 1185, y: 556 },
     };
   }
 
@@ -328,6 +464,8 @@
 
     createLevel(levelId) {
       switch (levelId) {
+        case 3:
+          return buildLevel3();
         case 2:
           return buildLevel2();
         case 1:
