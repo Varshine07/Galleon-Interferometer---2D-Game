@@ -1,6 +1,6 @@
 /**
  * hazards.js
- * Cannon Ballast rail hazards and underwater particle effects.
+ * Cannon Ballast rail hazards and underwater particle/ripple effects.
  */
 (function (global) {
   'use strict';
@@ -49,7 +49,7 @@
           this.state = 'warning';
           this.stateTimer = 0;
           this.facing = Math.abs(this.x - this.railMinX) < Math.abs(this.x - this.railMaxX) ? 1 : -1;
-          audio.playWarningAlert();
+          if (audio) audio.playWarningAlert();
           if (player && Math.abs(player.y - (this.y + 26)) < 80 && !player.hidden) {
             player.triggerActionAnim('startled', 0.35);
           }
@@ -58,7 +58,7 @@
         if (this.stateTimer >= this.warningDuration) {
           this.state = 'surge';
           this.stateTimer = 0;
-          audio.playBallastMove();
+          if (audio) audio.playBallastMove();
         }
       } else if (this.state === 'surge') {
         this.x += this.facing * this.surgeSpeed * dt;
@@ -132,7 +132,7 @@
       }
     }
 
-    spawnRipple(x, y, maxR = 28, color = '#68E4E0') {
+    spawnRipple(x, y, maxR = 26, color = '#68E4E0') {
       this.ripples.push({
         x,
         y,
