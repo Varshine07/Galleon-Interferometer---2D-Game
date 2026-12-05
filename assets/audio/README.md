@@ -1,5 +1,11 @@
-# Procedural Audio Engine
+# Procedural Web Audio SFX
 
-All underwater ambience, bubble bursts, diver footsteps, switch clicks, mirror 45° rotations, splitter hydraulic shifts, wave shimmer pulses, cancellation chimes, ballast alarms, collisions, and victory/game-over cues are synthesized in real time via the Web Audio API in `js/audioManager.js`.
+All sound effects in **Galleon Interferometer – The Sunken Quest** are synthesized deterministically in real time via the HTML5 Web Audio API (`js/audio.js`) with zero external network dependencies.
 
-This guarantees zero broken audio references and immediate offline playback with independent SFX volume and mute controls.
+Synthesized cues include:
+- Diving boot & stealth crouch footsteps
+- Wave-splitter crystal shift resonance
+- Brass lever toggle & 45-degree mirror ratchet
+- Wave beam propagation pulse
+- Cannon ballast warning sonar & rail surge rumble
+- Harmonic Stabilizer lock chord & chamber completion fanfare
