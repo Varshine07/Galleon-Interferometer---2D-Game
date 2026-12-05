@@ -606,6 +606,192 @@
     };
   }
 
+  function buildLevel5() {
+    return {
+      id: 5,
+      name: 'The Lost Core',
+      difficulty: 'Extreme / Finale',
+      subtitle: LEVEL_CATALOG[4].subtitle,
+      objective: LEVEL_CATALOG[4].objective,
+      theme: 'core',
+      spawn: { x: 80, y: 605 },
+      stabilityDrainRate: 3.1,
+      recoveryRate: 12,
+      clashDrainMultiplier: 1.6,
+      strictNoLeaks: true,
+      hasCoreSync: true,
+      stabilizerActivated: false,
+      stabilizer: { id: 'ST1', x: 640, y: 205, label: 'Core Synchronizer' },
+      enginePulse: {
+        period: 6.5,
+        halfPeriod: 3.25,
+        currentShiftDeg: 0,
+        timeRemaining: 3.25,
+        locked: false,
+      },
+      platforms: [
+        { x: 40, y: 605, w: 1200, h: 16, label: 'Core Lower Foundation' },
+        { x: 110, y: 425, w: 1060, h: 14, label: 'Middle Harmonic Walkway' },
+        { x: 230, y: 245, w: 820, h: 14, label: 'Upper Core Bridge' },
+      ],
+      ladders: [
+        { x: 140, y1: 425, y2: 605 },
+        { x: 640, y1: 425, y2: 605 },
+        { x: 1135, y1: 425, y2: 605 },
+        { x: 270, y1: 245, y2: 425 },
+        { x: 1005, y1: 245, y2: 425 },
+      ],
+      solidObstacles: [
+        { x: 34, y: 561, w: 26, h: 44, kind: 'crate', label: 'Port Ballast Stop' },
+        { x: 690, y: 379, w: 42, h: 46, kind: 'crate', label: 'Core Valve Crate' },
+      ],
+      hideAlcoves: [
+        { x: 525, y: 500, w: 80, h: 105, label: 'Core Lower Alcove' },
+        { x: 805, y: 320, w: 80, h: 105, label: 'Mid Harmonic Alcove' },
+        { x: 405, y: 140, w: 80, h: 105, label: 'Upper Core Niche' },
+      ],
+      emitters: [
+        { id: 'E1', x: 95, y: 520, dirDeg: 0, amp: 1.0, phaseDeg: 0 },
+        { id: 'E2', x: 495, y: 165, dirDeg: 0, amp: 1.0, phaseDeg: 0 },
+        { id: 'E3', x: 835, y: 520, dirDeg: 0, amp: 1.0, phaseDeg: 0 },
+      ],
+      splitters: [
+        makeSplitter('S1', 210, 520, [
+          {
+            name: 'PASS (0°)',
+            type: 'pass',
+            outputs: [{ dirDeg: 0, ampScale: 1.0, phaseOffset: 0 }],
+          },
+          {
+            name: 'IN-PHASE (0° / 0°)',
+            type: 'split',
+            outputs: [
+              { dirDeg: -90, ampScale: 0.707, phaseOffset: 0 },
+              { dirDeg: 0, ampScale: 0.707, phaseOffset: 0 },
+            ],
+          },
+          {
+            name: 'ANTI-PHASE (0° / 180°)',
+            type: 'anti',
+            outputs: [
+              { dirDeg: -90, ampScale: 0.707, phaseOffset: 0 },
+              { dirDeg: 0, ampScale: 0.707, phaseOffset: 180 },
+            ],
+          },
+        ], 0),
+        makeSplitter('S2', 585, 165, [
+          {
+            name: 'PASS (0°)',
+            type: 'pass',
+            outputs: [{ dirDeg: 0, ampScale: 1.0, phaseOffset: 0 }],
+          },
+          {
+            name: 'ANTI-PHASE (0° / 180°)',
+            type: 'anti',
+            outputs: [
+              { dirDeg: 90, ampScale: 0.707, phaseOffset: 0 },
+              { dirDeg: 0, ampScale: 0.707, phaseOffset: 180 },
+            ],
+          },
+          {
+            name: 'IN-PHASE (0° / 0°)',
+            type: 'split',
+            outputs: [
+              { dirDeg: 90, ampScale: 0.707, phaseOffset: 0 },
+              { dirDeg: 0, ampScale: 0.707, phaseOffset: 0 },
+            ],
+          },
+        ], 0),
+        makeSplitter('S3', 940, 520, [
+          {
+            name: 'PASS (0°)',
+            type: 'pass',
+            outputs: [{ dirDeg: 0, ampScale: 1.0, phaseOffset: 0 }],
+          },
+          {
+            name: 'ANTI-PHASE (0° / 180°)',
+            type: 'anti',
+            outputs: [
+              { dirDeg: -90, ampScale: 0.707, phaseOffset: 0 },
+              { dirDeg: 0, ampScale: 0.707, phaseOffset: 180 },
+            ],
+          },
+          {
+            name: 'IN-PHASE (0° / 0°)',
+            type: 'split',
+            outputs: [
+              { dirDeg: -90, ampScale: 0.707, phaseOffset: 0 },
+              { dirDeg: 0, ampScale: 0.707, phaseOffset: 0 },
+            ],
+          },
+        ], 0),
+      ],
+      mirrors: [
+        makeMirror('M1', 210, 355, 45, false),
+        makeMirror('M2', 430, 520, 45, true),
+        makeMirror('M3', 585, 315, 315, false),
+        makeMirror('M4', 775, 165, 315, false),
+        makeMirror('M5', 940, 355, 45, false),
+        makeMirror('M6', 1110, 520, 45, false),
+      ],
+      switches: [
+        { id: 'SW1', x: 250, y: 568, targetMirrorId: 'M1', toggleCount: 0 },
+        { id: 'SW2', x: 380, y: 568, targetMirrorId: 'M2', toggleCount: 0 },
+        { id: 'SW3', x: 530, y: 390, targetMirrorId: 'M3', toggleCount: 0 },
+        { id: 'SW4', x: 730, y: 210, targetMirrorId: 'M4', toggleCount: 0 },
+        { id: 'SW5', x: 890, y: 390, targetMirrorId: 'M5', toggleCount: 0 },
+        { id: 'SW6', x: 1055, y: 568, targetMirrorId: 'M6', toggleCount: 0 },
+      ],
+      chambers: [
+        { id: 'CH1', x: 430, y: 355, label: 'Port Harmonic Conduit' },
+        { id: 'CH2', x: 775, y: 315, label: 'Central Core Conduit' },
+        { id: 'CH3', x: 1110, y: 355, label: 'Starboard Core Conduit' },
+      ],
+      ballasts: [
+        new GG.CannonBallast({
+          id: 'B1',
+          railMinX: 280,
+          railMaxX: 1040,
+          y: 579,
+          startX: 860,
+          startDir: -1,
+          patrolSpeed: 102,
+          surgeSpeed: 410,
+          patrolDuration: 2.7,
+          warningDuration: 1.2,
+          cooldownDuration: 0.9,
+        }),
+        new GG.CannonBallast({
+          id: 'B2',
+          railMinX: 300,
+          railMaxX: 980,
+          y: 399,
+          startX: 360,
+          startDir: 1,
+          patrolSpeed: 98,
+          surgeSpeed: 395,
+          patrolDuration: 2.8,
+          warningDuration: 1.25,
+          cooldownDuration: 0.9,
+        }),
+        new GG.CannonBallast({
+          id: 'B3',
+          railMinX: 310,
+          railMaxX: 950,
+          y: 219,
+          startX: 890,
+          startDir: -1,
+          patrolSpeed: 96,
+          surgeSpeed: 380,
+          patrolDuration: 2.9,
+          warningDuration: 1.25,
+          cooldownDuration: 0.95,
+        }),
+      ],
+      exit: { x: 1185, y: 561 },
+    };
+  }
+
   class LevelManager {
     getCatalog() {
       return LEVEL_CATALOG.map((item) => ({ ...item }));
@@ -617,6 +803,8 @@
 
     createLevel(levelId) {
       switch (levelId) {
+        case 5:
+          return buildLevel5();
         case 4:
           return buildLevel4();
         case 3:
