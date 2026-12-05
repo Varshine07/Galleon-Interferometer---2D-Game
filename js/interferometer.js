@@ -1,6 +1,6 @@
 /**
  * interferometer.js
- * Wave-splitter shifting, 45-degree mirror switch rotation, Engine Pulse timing, and proximity interaction.
+ * Wave-splitter shifting, 45-degree mirror/switch synchronization, Engine Pulse timer, and interaction lookup.
  */
 (function (global) {
   'use strict';
@@ -23,16 +23,25 @@
       sw.toggleCount += 1;
       const mir = level.mirrors.find((m) => m.id === sw.targetMirrorId);
       if (mir) {
-        mir.angleDeg = (mir.angleDeg + 45) % 360;
-        if (particles) particles.spawnBurst(mir.x, mir.y, '#E2B870', 8);
+        return this.rotateMirror(mir, level, player, audio, particles, false);
       }
+      return null;
+    }
+
+    rotateMirror(mir, level, player, audio, particles, syncLinkedSwitch = true) {
+      if (syncLinkedSwitch && level) {
+        const linkedSw = level.switches.find((s) => s.targetMirrorId === mir.id);
+        if (linkedSw) linkedSw.toggleCount += 1;
+      }
+      mir.angleDeg = (mir.angleDeg + 45) % 360;
+      if (particles) particles.spawnBurst(mir.x, mir.y, '#E2B870', 8);
       if (player) player.triggerActionAnim('operateSwitch', 0.3);
       if (audio) {
         audio.playSwitchToggle();
         audio.playMirrorRotate();
         audio.playWaveTravel();
       }
-      return mir ? mir.angleDeg : null;
+      return mir.angleDeg;
     }
 
     updateVisualInterpolation(level, dt) {
@@ -94,6 +103,10 @@
         const mir = level.mirrors.find((m) => m.id === sw.targetMirrorId);
         const angleStr = mir ? `${mir.angleDeg}°` : '';
         check('switch', sw, `[E] Toggle Switch ${sw.id} → Rotate ${sw.targetMirrorId} +45° (Now ${angleStr})`);
+      }
+      for (const mir of level.mirrors) {
+        const linkedSw = level.switches.find((s) => s.targetMirrorId === mir.id);
+        check('mirror', mir, `[E] Rotate Mirror ${mir.id} +45° (Now ${mir.angleDeg}°${linkedSw ? ` · Switch ${linkedSw.id}` : ''})`);
       }
 
       if (level.stabilizer) {
