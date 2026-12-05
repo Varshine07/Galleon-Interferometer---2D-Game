@@ -38,6 +38,7 @@
         onReplayIntro: () => this._playIntro(),
         onStartBriefedLevel: () => this._launchLevel(this.gameState.briefedLevelId),
         onRestartLevel: () => this._launchLevel(this.gameState.currentLevelId),
+        onResumeCheckpoint: () => this._resumeCheckpoint(),
         onNextLevel: () => this._launchLevel(Math.min(5, this.gameState.currentLevelId + 1)),
         onPause: () => this._pauseGame(),
         onResume: () => this._resumeGame(),
@@ -152,7 +153,22 @@
       if (this.player) this.player.setOutcome('defeat');
       this.gameState.appState = 'gameover';
       if (this.audio) this.audio.playDefeat();
-      this.hud.showGameOver(reason);
+      const cp = this.gameState.lastCheckpoint;
+      this.hud.showGameOver(reason, cp ? cp.label : null);
+    }
+
+    _resumeCheckpoint() {
+      if (!this.currentLevel || !this.player || !this.gameState.lastCheckpoint) {
+        this._launchLevel(this.gameState.currentLevelId);
+        return;
+      }
+      this.input.clearAll();
+      const label = this.gameState.lastCheckpoint.label;
+      this.gameState.restoreCheckpoint(this.currentLevel, this.player);
+      this.gameState.appState = 'playing';
+      this.waveSolution = this.waveSolver.solve(this.currentLevel);
+      this.hud.showScreen('gameplay-hud');
+      this._setNotice(`Resumed Checkpoint: ${label}`, 3.0);
     }
 
     _executeInteraction(target) {
@@ -297,6 +313,27 @@
       if (destabilized) {
         this._triggerGameOver('Chamber Structural Stability reached 0% from unchecked wave interference.');
         return;
+      }
+
+      if (!this.player.onLadder) {
+        if (lv.chambers.length >= 2) {
+          lv.chambers.forEach((ch) => {
+            const res = this.waveSolution.chamberResults[ch.id];
+            if (res && res.cancelled) {
+              if (this.gameState.captureCheckpoint(`ch_${ch.id}`, `${ch.id} Cancelled`, lv, this.player)) {
+                this._setNotice(`Checkpoint Saved: ${ch.label} Stabilized`, 2.2);
+              }
+            }
+          });
+        }
+        if (this.waveSolution.allCancelled) {
+          if (this.gameState.captureCheckpoint('all_cancelled', 'All Chambers Cancelled', lv, this.player)) {
+            this._setNotice('Checkpoint Saved: All Channels Cancelled!', 2.4);
+          }
+        }
+        if (lv.stabilizerActivated) {
+          this.gameState.captureCheckpoint('stabilizer_locked', `${lv.stabilizer.label} Locked`, lv, this.player);
+        }
       }
 
       this.gameState.nearTarget = this.interferometer.findNearestInteractable(

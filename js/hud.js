@@ -79,6 +79,7 @@
       this.elVicStats = document.getElementById('victory-stats');
       this.elVicNext = document.getElementById('btn-victory-next');
       this.elGoReason = document.getElementById('gameover-reason');
+      this.elGoCheckpoint = document.getElementById('btn-gameover-checkpoint');
     }
 
     _onClick(id, fn) {
@@ -143,6 +144,7 @@
       this._onClick('btn-victory-replay', () => this.cb.onRestartLevel && this.cb.onRestartLevel());
       this._onClick('btn-victory-menu', () => this.cb.onQuitToMenu && this.cb.onQuitToMenu());
 
+      this._onClick('btn-gameover-checkpoint', () => this.cb.onResumeCheckpoint && this.cb.onResumeCheckpoint());
       this._onClick('btn-gameover-restart', () => this.cb.onRestartLevel && this.cb.onRestartLevel());
       this._onClick('btn-gameover-menu', () => this.cb.onQuitToMenu && this.cb.onQuitToMenu());
 
@@ -310,8 +312,10 @@
       if (this.elPhaseSummary) {
         if (waveSolution.allCancelled) {
           this.elPhaseSummary.textContent = level.stabilizer && !level.stabilizerActivated
-            ? 'Destructive ripples cancelled! Activate the Stabilizer.'
+            ? `READY FOR SYNC — Press [E] at ${level.stabilizer.label}!`
             : 'Wave interference cancelled! Proceed to the Exit Hatch.';
+        } else if (level.strictNoLeaks && waveSolution.leakingSources && waveSolution.leakingSources.length > 0) {
+          this.elPhaseSummary.textContent = `Channel Leak on ${waveSolution.leakingSources.join(', ')} — align splitters/mirrors to seal!`;
         } else if (waveSolution.anyClash) {
           this.elPhaseSummary.textContent = 'Constructive Clash detected — switch splitters to ANTI-PHASE.';
         } else {
@@ -341,10 +345,21 @@
         this.elChannels.textContent = `${solved} / ${total} Cancelled`;
       }
       if (this.elPulse) {
-        if (!level.enginePulse) this.elPulse.textContent = 'Pulse: None';
-        else if (level.enginePulse.locked) this.elPulse.textContent = 'Pulse: LOCKED';
-        else {
-          this.elPulse.textContent = `Pulse +${level.enginePulse.currentShiftDeg}° (${level.enginePulse.timeRemaining.toFixed(1)}s)`;
+        const ep = level.enginePulse;
+        this.elPulse.classList.remove('pulse-shifted', 'pulse-locked');
+        if (!ep) {
+          this.elPulse.textContent = 'Pulse: None';
+        } else if (ep.locked) {
+          this.elPulse.textContent = 'Pulse: LOCKED ✓';
+          this.elPulse.classList.add('pulse-locked');
+        } else if (ep.preWarning) {
+          this.elPulse.textContent = `⚠ PULSE SHIFT IN ${ep.timeRemaining.toFixed(1)}s!`;
+          this.elPulse.classList.add('pulse-shifted');
+        } else if (ep.currentShiftDeg === 180) {
+          this.elPulse.textContent = `Pulse +180° Active (${ep.timeRemaining.toFixed(1)}s)`;
+          this.elPulse.classList.add('pulse-shifted');
+        } else {
+          this.elPulse.textContent = `Pulse Calm 0° (${ep.timeRemaining.toFixed(1)}s)`;
         }
       }
       if (this.elSplitters) {
@@ -353,7 +368,12 @@
           .join(' | ');
       }
       if (this.elMirrors) {
-        this.elMirrors.textContent = level.mirrors.map((m) => `${m.id}:${m.angleDeg}°`).join(' ');
+        this.elMirrors.textContent = level.mirrors
+          .map((m) => {
+            const aligned = m.targetAngleDeg !== null && m.angleDeg % 180 === m.targetAngleDeg % 180;
+            return `${m.id}:${m.angleDeg}°${aligned ? '✓' : ''}`;
+          })
+          .join(' ');
       }
       if (this.elPlayerStatus) {
         this.elPlayerStatus.textContent = player.hidden
@@ -431,10 +451,18 @@
       this.showScreen('victory-screen');
     }
 
-    showGameOver(reason) {
+    showGameOver(reason, checkpointLabel = null) {
       if (this.elGoReason) {
         this.elGoReason.textContent =
           reason || 'Destructive ripples fractured the flooded chamber before stabilization.';
+      }
+      if (this.elGoCheckpoint) {
+        if (checkpointLabel) {
+          this.elGoCheckpoint.textContent = `Resume Checkpoint (${checkpointLabel})`;
+          this.elGoCheckpoint.classList.remove('hidden');
+        } else {
+          this.elGoCheckpoint.classList.add('hidden');
+        }
       }
       this.showScreen('gameover-screen');
     }

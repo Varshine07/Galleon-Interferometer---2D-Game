@@ -27,14 +27,14 @@
     },
 
     PLAYER: {
-      walkSpeed: 240,
-      crouchSpeed: 130,
-      climbSpeed: 185,
+      walkSpeed: 265,
+      crouchSpeed: 145,
+      climbSpeed: 225,
       width: 34,
       standHeight: 68,
       crouchHeight: 42,
-      interactRadius: 76,
-      clickInteractRadius: 135,
+      interactRadius: 96,
+      clickInteractRadius: 185,
     },
 
     WAVE: {

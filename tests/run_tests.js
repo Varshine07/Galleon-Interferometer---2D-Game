@@ -170,63 +170,63 @@ test('Level 3 Engine Pulse phase modulation never blocks movement and stabilizes
   assert(p.x > 400, 'Player must move freely across Level 3 Engine Pulses');
 
   ctrl.updateEnginePulse(lv, 1.0, null);
-  ctrl.shiftSplitter(lv.splitters[0], p);
+  assert.strictEqual(lv.enginePulse.preWarning, false);
+  ctrl.updateEnginePulse(lv, 4.1, null);
+  assert.strictEqual(lv.enginePulse.preWarning, true);
+
+  ctrl.updateEnginePulse(lv, 1.0, null);
+  // Every splitter and mirror in Level 3 is now exactly 1 click away!
   ctrl.shiftSplitter(lv.splitters[0], p);
   ctrl.toggleSwitch(lv.switches[0], lv, p);
-  ctrl.toggleSwitch(lv.switches[0], lv, p);
-  ctrl.toggleSwitch(lv.switches[1], lv, p);
   ctrl.toggleSwitch(lv.switches[1], lv, p);
   ctrl.shiftSplitter(lv.splitters[1], p);
   ctrl.toggleSwitch(lv.switches[2], lv, p);
-  ctrl.toggleSwitch(lv.switches[2], lv, p);
-  ctrl.toggleSwitch(lv.switches[3], lv, p);
   ctrl.toggleSwitch(lv.switches[3], lv, p);
 
   assert.strictEqual(solver.solve(lv).allCancelled, true);
-  ctrl.updateEnginePulse(lv, 4.2, null);
+  ctrl.updateEnginePulse(lv, 5.6, null); // inside 5.0..7.5 active pulse window
   assert.strictEqual(solver.solve(lv).allCancelled, false);
 
   ctrl.updateEnginePulse(lv, 1.0, null);
   lv.stabilizerActivated = true;
   lv.enginePulse.locked = true;
-  ctrl.updateEnginePulse(lv, 4.5, null);
+  ctrl.updateEnginePulse(lv, 5.8, null);
   const lockedSol = solver.solve(lv);
   assert.strictEqual(lockedSol.allCancelled, true);
   gs.updateStability(lv, lockedSol, 0.2);
   assert.strictEqual(gs.exitUnlocked, true);
+  assert(lv.ladders.some((l) => l.y1 === 245 && l.y2 === 600), 'L3 Express ladder missing');
 });
 
-test('Level 4 strictNoLeaks branching network & zero wall leaks solution', () => {
+test('Level 4 strictNoLeaks branching network, leak source hints & 1-click alignment', () => {
   const lm = new GG.LevelManager();
   const solver = new GG.WavePhysicsSolver();
   const ctrl = new GG.InterferometerController();
   const lv = lm.createLevel(4);
   const p = new GG.PlayerController(lv.spawn.x, lv.spawn.y);
 
-  assert(solver.solve(lv).wallLeaks > 0);
-  ctrl.shiftSplitter(lv.splitters[0], p);
+  const initSol = solver.solve(lv);
+  assert(initSol.wallLeaks > 0);
+  assert(initSol.leakingSources.includes('E1') || initSol.leakingSources.includes('E2'));
+
   ctrl.shiftSplitter(lv.splitters[0], p);
   ctrl.toggleSwitch(lv.switches[0], lv, p);
-  ctrl.toggleSwitch(lv.switches[0], lv, p);
-  ctrl.toggleSwitch(lv.switches[1], lv, p);
   ctrl.toggleSwitch(lv.switches[1], lv, p);
   ctrl.shiftSplitter(lv.splitters[1], p);
   ctrl.toggleSwitch(lv.switches[2], lv, p);
-  ctrl.toggleSwitch(lv.switches[2], lv, p);
-  ctrl.toggleSwitch(lv.switches[3], lv, p);
   ctrl.toggleSwitch(lv.switches[3], lv, p);
   ctrl.shiftSplitter(lv.splitters[2], p);
   ctrl.toggleSwitch(lv.switches[4], lv, p);
-  ctrl.toggleSwitch(lv.switches[4], lv, p);
-  ctrl.toggleSwitch(lv.switches[5], lv, p);
   ctrl.toggleSwitch(lv.switches[5], lv, p);
 
   const sol = solver.solve(lv);
   assert.strictEqual(sol.wallLeaks, 0);
+  assert.strictEqual(sol.leakingSources.length, 0);
   assert.strictEqual(sol.allCancelled, true);
+  assert(lv.ladders.some((l) => l.y1 === 235 && l.y2 === 600), 'L4 Express shaft missing');
 });
 
-test('Level 5 Core synchronization across all 3 chambers & final unlock', () => {
+test('Level 5 Core synchronization, checkpoints & 1-click alignment', () => {
   const lm = new GG.LevelManager();
   const solver = new GG.WavePhysicsSolver();
   const ctrl = new GG.InterferometerController();
@@ -236,29 +236,28 @@ test('Level 5 Core synchronization across all 3 chambers & final unlock', () => 
 
   ctrl.updateEnginePulse(lv, 1.0, null);
   ctrl.shiftSplitter(lv.splitters[0], p);
-  ctrl.shiftSplitter(lv.splitters[0], p);
   ctrl.toggleSwitch(lv.switches[0], lv, p);
-  ctrl.toggleSwitch(lv.switches[0], lv, p);
-  ctrl.toggleSwitch(lv.switches[1], lv, p);
   ctrl.toggleSwitch(lv.switches[1], lv, p);
   ctrl.shiftSplitter(lv.splitters[1], p);
   ctrl.toggleSwitch(lv.switches[2], lv, p);
-  ctrl.toggleSwitch(lv.switches[2], lv, p);
-  ctrl.toggleSwitch(lv.switches[3], lv, p);
   ctrl.toggleSwitch(lv.switches[3], lv, p);
   ctrl.shiftSplitter(lv.splitters[2], p);
   ctrl.toggleSwitch(lv.switches[4], lv, p);
-  ctrl.toggleSwitch(lv.switches[4], lv, p);
-  ctrl.toggleSwitch(lv.switches[5], lv, p);
   ctrl.toggleSwitch(lv.switches[5], lv, p);
 
   const sol = solver.solve(lv);
   assert.strictEqual(sol.allCancelled, true);
   assert.strictEqual(sol.wallLeaks, 0);
+  assert.strictEqual(gs.captureCheckpoint('all_cancelled', 'All Chambers Cancelled', lv, p), true);
+  lv.splitters[0].modeIndex = 0; // simulate disruption, then restore checkpoint
+  assert.strictEqual(gs.restoreCheckpoint(lv, p), true);
+  assert.strictEqual(solver.solve(lv).allCancelled, true);
+
   lv.stabilizerActivated = true;
   lv.enginePulse.locked = true;
   gs.updateStability(lv, sol, 0.2);
   assert.strictEqual(gs.exitUnlocked, true);
+  assert(lv.ladders.some((l) => l.x === 1095 && l.y1 === 245 && l.y2 === 605), 'L5 Express exit shaft missing');
 });
 
 test('All 13 Player animations, solid obstacle push-out, and SaveSystem persistence', () => {

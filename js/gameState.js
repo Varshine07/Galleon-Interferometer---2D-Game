@@ -30,6 +30,60 @@
       this.prevAllCancelled = false;
       this.prevAnyClash = false;
       this.maxTutorialStep = 1;
+      this.lastCheckpoint = null;
+      this.capturedMilestones = new Set();
+    }
+
+    captureCheckpoint(milestoneKey, label, level, player) {
+      if (this.capturedMilestones.has(milestoneKey)) return false;
+      this.capturedMilestones.add(milestoneKey);
+      this.lastCheckpoint = {
+        label,
+        x: player.x,
+        y: player.y,
+        splitterModes: level.splitters.map((s) => s.modeIndex),
+        mirrorAngles: level.mirrors.map((m) => m.angleDeg),
+        switchCounts: level.switches.map((sw) => sw.toggleCount),
+        stabilizerActivated: Boolean(level.stabilizerActivated),
+        pulseLocked: Boolean(level.enginePulse && level.enginePulse.locked),
+      };
+      return true;
+    }
+
+    restoreCheckpoint(level, player) {
+      const cp = this.lastCheckpoint;
+      if (!cp) return false;
+      player.x = cp.x;
+      player.y = cp.y;
+      player.onLadder = false;
+      player.crouching = false;
+      player.hidden = false;
+      player.actionLockTimer = 0;
+      player.animState = 'idle';
+      level.splitters.forEach((s, idx) => {
+        if (typeof cp.splitterModes[idx] === 'number') {
+          s.modeIndex = cp.splitterModes[idx];
+          s.visualLerp = s.modeIndex;
+        }
+      });
+      level.mirrors.forEach((m, idx) => {
+        if (typeof cp.mirrorAngles[idx] === 'number') {
+          m.angleDeg = cp.mirrorAngles[idx];
+          m.visualAngleDeg = m.angleDeg;
+        }
+      });
+      level.switches.forEach((sw, idx) => {
+        if (typeof cp.switchCounts[idx] === 'number') {
+          sw.toggleCount = cp.switchCounts[idx];
+        }
+      });
+      level.stabilizerActivated = Boolean(cp.stabilizerActivated);
+      if (level.enginePulse) {
+        level.enginePulse.locked = Boolean(cp.pulseLocked);
+      }
+      this.stability = Math.max(70, this.stability);
+      this.exitUnlocked = level.stabilizer ? Boolean(level.stabilizerActivated) : false;
+      return true;
     }
 
     updateStability(level, waveSolution, dt) {

@@ -57,12 +57,16 @@
     }
 
     updateEnginePulse(level, elapsedTime, audio) {
-      if (!level.enginePulse || level.enginePulse.locked) return;
+      if (!level.enginePulse || level.enginePulse.locked) {
+        if (level.enginePulse) level.enginePulse.preWarning = false;
+        return;
+      }
       const ep = level.enginePulse;
       const mod = elapsedTime % ep.period;
       const prevShift = ep.currentShiftDeg;
       ep.currentShiftDeg = mod < ep.halfPeriod ? 0 : 180;
       ep.timeRemaining = mod < ep.halfPeriod ? ep.halfPeriod - mod : ep.period - mod;
+      ep.preWarning = ep.timeRemaining <= 1.25;
       if (prevShift !== ep.currentShiftDeg && audio) {
         audio.playWaveTravel();
       }
@@ -102,11 +106,23 @@
       for (const sw of level.switches) {
         const mir = level.mirrors.find((m) => m.id === sw.targetMirrorId);
         const angleStr = mir ? `${mir.angleDeg}°` : '';
-        check('switch', sw, `[E] Toggle Switch ${sw.id} → Rotate ${sw.targetMirrorId} +45° (Now ${angleStr})`);
+        const aligned = mir && mir.targetAngleDeg !== undefined && mir.angleDeg % 180 === mir.targetAngleDeg % 180;
+        const hintStr = mir && mir.targetAngleDeg !== undefined
+          ? aligned
+            ? '✓ Aligned'
+            : `Target ${mir.targetAngleDeg}°`
+          : '';
+        check('switch', sw, `[E] Toggle ${sw.id} → ${sw.targetMirrorId} +45° (${angleStr}${hintStr ? ` · ${hintStr}` : ''})`);
       }
       for (const mir of level.mirrors) {
         const linkedSw = level.switches.find((s) => s.targetMirrorId === mir.id);
-        check('mirror', mir, `[E] Rotate Mirror ${mir.id} +45° (Now ${mir.angleDeg}°${linkedSw ? ` · Switch ${linkedSw.id}` : ''})`);
+        const aligned = mir.targetAngleDeg !== undefined && mir.angleDeg % 180 === mir.targetAngleDeg % 180;
+        const hintStr = mir.targetAngleDeg !== undefined
+          ? aligned
+            ? '✓ Aligned'
+            : `Target ${mir.targetAngleDeg}°`
+          : '';
+        check('mirror', mir, `[E] Rotate ${mir.id} +45° (${mir.angleDeg}°${hintStr ? ` · ${hintStr}` : ''}${linkedSw ? ` · ${linkedSw.id}` : ''})`);
       }
 
       if (level.stabilizer) {

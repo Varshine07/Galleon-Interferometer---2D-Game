@@ -295,6 +295,17 @@
           ctx.lineTo(lad.x + 13, ry);
           ctx.stroke();
         }
+        if (lad.label && lad.label.toLowerCase().includes('express')) {
+          ctx.fillStyle = 'rgba(7, 27, 43, 0.88)';
+          ctx.fillRect(lad.x - 27, lad.y1 + 10, 54, 15);
+          ctx.strokeStyle = '#68E4E0';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(lad.x - 27, lad.y1 + 10, 54, 15);
+          ctx.fillStyle = '#68E4E0';
+          ctx.font = 'bold 8.5px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('EXPRESS', lad.x, lad.y1 + 20.5);
+        }
         ctx.restore();
       });
 
@@ -425,10 +436,26 @@
           level.enginePulse &&
           !level.enginePulse.locked &&
           level.enginePulse.currentShiftDeg === 180;
+        const isPulseSoon =
+          mir.pulsePhaseAffected &&
+          level.enginePulse &&
+          !level.enginePulse.locked &&
+          level.enginePulse.preWarning;
         const isNear = gameState.nearTarget && gameState.nearTarget.id === mir.id;
+        const isAligned =
+          mir.targetAngleDeg !== null &&
+          mir.targetAngleDeg !== undefined &&
+          mir.angleDeg % 180 === mir.targetAngleDeg % 180;
 
         ctx.save();
         ctx.translate(mir.x, mir.y);
+        if (isPulseSoon) {
+          ctx.beginPath();
+          ctx.arc(0, 0, 32 + Math.sin(time * 16) * 3, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(231, 163, 59, 0.9)';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        }
         if (isNear) {
           ctx.beginPath();
           ctx.arc(0, 0, 28, 0, Math.PI * 2);
@@ -436,10 +463,22 @@
           ctx.lineWidth = 2;
           ctx.stroke();
         }
+        if (!isAligned && mir.targetAngleDeg !== null && mir.targetAngleDeg !== undefined) {
+          ctx.save();
+          ctx.rotate((mir.targetAngleDeg * Math.PI) / 180);
+          ctx.strokeStyle = 'rgba(104, 228, 224, 0.35)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(-21, 0);
+          ctx.lineTo(21, 0);
+          ctx.stroke();
+          ctx.restore();
+        }
         ctx.beginPath();
         ctx.arc(0, 0, 21, 0, Math.PI * 2);
-        ctx.strokeStyle = isPulseActive ? '#B94343' : 'rgba(181, 138, 74, 0.6)';
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = isPulseActive ? '#B94343' : isAligned ? '#68E4E0' : 'rgba(181, 138, 74, 0.6)';
+        ctx.lineWidth = isAligned ? 2.5 : 2;
         ctx.stroke();
 
         ctx.rotate((mir.visualAngleDeg * Math.PI) / 180);
@@ -449,10 +488,15 @@
         ctx.fillRect(-18, -2, 36, 3);
         ctx.rotate(-(mir.visualAngleDeg * Math.PI) / 180);
 
-        ctx.fillStyle = '#E8F4F2';
+        ctx.fillStyle = isAligned ? '#68E4E0' : '#E8F4F2';
         ctx.font = 'bold 10px Inter, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(`${mir.id} ${mir.angleDeg}°`, 0, -26);
+        ctx.fillText(`${mir.id} ${mir.angleDeg}°${isAligned ? ' ✓' : ''}`, 0, -26);
+        if (isPulseSoon) {
+          ctx.fillStyle = '#E7A33B';
+          ctx.font = 'bold 9px Inter, sans-serif';
+          ctx.fillText('PULSE SOON!', 0, 32);
+        }
         ctx.restore();
       });
 
@@ -501,21 +545,29 @@
       if (level.stabilizer) {
         const st = level.stabilizer;
         const locked = level.stabilizerActivated;
+        const readyToSync = Boolean(waveSolution && waveSolution.allCancelled && !locked);
         ctx.save();
         ctx.translate(st.x, st.y);
-        ctx.fillStyle = locked ? 'rgba(104, 228, 224, 0.28)' : 'rgba(231, 163, 59, 0.18)';
+        if (readyToSync) {
+          ctx.beginPath();
+          ctx.arc(0, 0, 35 + Math.sin(time * 7) * 4, 0, Math.PI * 2);
+          ctx.strokeStyle = '#68E4E0';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        }
+        ctx.fillStyle = locked ? 'rgba(104, 228, 224, 0.28)' : readyToSync ? 'rgba(104, 228, 224, 0.18)' : 'rgba(231, 163, 59, 0.18)';
         ctx.beginPath();
         ctx.arc(0, 0, 27, 0, Math.PI * 2);
         ctx.fill();
         ctx.lineWidth = 3;
-        ctx.strokeStyle = locked ? '#68E4E0' : '#E7A33B';
+        ctx.strokeStyle = locked || readyToSync ? '#68E4E0' : '#E7A33B';
         ctx.stroke();
 
-        this.drawGear(ctx, 0, 0, 20, 8, locked ? 0 : time * 1.4, locked ? '#68E4E0' : '#B58A4A', 0.95);
-        ctx.fillStyle = '#E8F4F2';
+        this.drawGear(ctx, 0, 0, 20, 8, locked ? 0 : time * 1.4, locked || readyToSync ? '#68E4E0' : '#B58A4A', 0.95);
+        ctx.fillStyle = locked || readyToSync ? '#68E4E0' : '#E8F4F2';
         ctx.font = 'bold 10px Inter, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(locked ? 'LOCKED' : 'STABILIZER', 0, -33);
+        ctx.fillText(locked ? 'LOCKED ✓' : readyToSync ? 'READY · SYNC [E]' : 'STABILIZER', 0, -34);
         ctx.restore();
       }
 

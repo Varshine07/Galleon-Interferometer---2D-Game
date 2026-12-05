@@ -40,6 +40,7 @@
       const segments = [];
       const chamberArrivals = {};
       let wallLeaks = 0;
+      const leakingSources = new Set();
 
       levelState.chambers.forEach((ch) => {
         chamberArrivals[ch.id] = [];
@@ -116,10 +117,12 @@
           amp: ray.amp,
           phaseDeg: ((ray.phaseDeg % 360) + 360) % 360,
           hitKind: bestHit ? bestHit.kind : 'wall',
+          sourceId: ray.sourceId,
         });
 
         if (!bestHit) {
           wallLeaks += 1;
+          leakingSources.add(ray.sourceId);
           continue;
         }
 
@@ -218,6 +221,7 @@
         anyClash,
         maxInstability,
         wallLeaks,
+        leakingSources: Array.from(leakingSources),
       };
     }
   }
