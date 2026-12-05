@@ -63,14 +63,39 @@
 
       <!-- LEVEL SELECTION -->
       <div id="level-select-screen" class="overlay hidden" role="dialog" aria-label="Level Selection">
-        <div class="modal-card wide-card">
-          <div class="modal-header">
+        <div class="select-ocean-rays" aria-hidden="true">
+          <span class="ray ray-1"></span>
+          <span class="ray ray-2"></span>
+          <span class="ray ray-3"></span>
+        </div>
+        <div class="select-bubbles" aria-hidden="true">
+          <span class="bubble b1"></span>
+          <span class="bubble b2"></span>
+          <span class="bubble b3"></span>
+          <span class="bubble b4"></span>
+          <span class="bubble b5"></span>
+          <span class="bubble b6"></span>
+          <span class="bubble b7"></span>
+          <span class="bubble b8"></span>
+        </div>
+
+        <div class="level-select-panel">
+          <span class="corner-gear gear-tl" aria-hidden="true">⚙</span>
+          <span class="corner-gear gear-tr" aria-hidden="true">⚙</span>
+
+          <div class="level-select-header">
+            <div class="select-header-meta">
+              <span class="easy-mode-global-pill">★ EASY MODE CAMPAIGN</span>
+              <span id="level-select-progress" class="select-progress-pill">1 / 5 Unlocked</span>
+            </div>
             <h2>EXPEDITION CHAMBERS</h2>
-            <p class="modal-sub">Restore each sunken chamber in sequence to unlock the Lost Core</p>
+            <p class="modal-sub">Select a submerged chamber to stabilize its wave interference conduits</p>
           </div>
+
           <div id="level-cards-grid" class="level-cards-grid"></div>
-          <div class="modal-footer">
-            <button id="btn-level-back" class="brass-btn" type="button">Back to Menu</button>
+
+          <div class="level-select-footer">
+            <button id="btn-level-back" class="brass-btn" type="button">← Back to Menu</button>
           </div>
         </div>
       </div>

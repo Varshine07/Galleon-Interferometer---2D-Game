@@ -22,6 +22,11 @@
     'assets/machinery/cannon_ballast.svg',
     'assets/effects/wave_ripple.svg',
     'assets/effects/bubble_particle.svg',
+    'assets/thumbnails/level_1.svg',
+    'assets/thumbnails/level_2.svg',
+    'assets/thumbnails/level_3.svg',
+    'assets/thumbnails/level_4.svg',
+    'assets/thumbnails/level_5.svg',
   ];
 
   class AssetLoader {

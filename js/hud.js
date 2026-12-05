@@ -216,6 +216,12 @@
       if (!this.elLevelGrid) return;
       this.elLevelGrid.innerHTML = '';
       const catalog = this.levels.getCatalog();
+      const elProg = document.getElementById('level-select-progress');
+      const unlockedCount = catalog.filter((m) => this.save.isLevelUnlocked(m.id)).length;
+      const completedCount = catalog.filter((m) => this.save.isLevelCompleted(m.id)).length;
+      if (elProg) {
+        elProg.textContent = `${unlockedCount} / 5 Unlocked · ${completedCount} Cleared`;
+      }
 
       catalog.forEach((meta) => {
         const unlocked = this.save.isLevelUnlocked(meta.id);
@@ -225,19 +231,47 @@
 
         const card = document.createElement('button');
         card.type = 'button';
-        card.className = `level-card${unlocked ? '' : ' locked'}`;
+        card.className = `level-card level-card-${meta.id} ${unlocked ? 'unlocked' : 'locked'}${completed ? ' completed' : ''}`;
         card.disabled = !unlocked;
+        card.setAttribute('aria-label', `Level ${meta.id} - ${meta.name}`);
+
+        const thumbSrc = meta.thumbnail || `assets/thumbnails/level_${meta.id}.svg`;
+        const footerLeft = completed
+          ? `Best: ${bestTime !== null ? `${bestTime.toFixed(1)}s` : '--'}${bestRank ? ` · ${bestRank}` : ''}`
+          : unlocked
+            ? 'Ready to Dive'
+            : `Complete Level ${meta.id - 1} to Unlock`;
+
+        const ctaMarkup = !unlocked
+          ? '<span class="card-cta locked-cta"><span class="lock-icon" aria-hidden="true">🔒</span> LOCKED</span>'
+          : completed
+            ? '<span class="card-cta cleared-cta">✓ CLEARED · PLAY</span>'
+            : '<span class="card-cta play-cta">▶ PLAY</span>';
+
         card.innerHTML = `
-          <div class="level-card-top">
-            <span class="level-num">CHAMBER ${meta.id}</span>
-            <span class="level-badge ${completed ? 'cleared' : unlocked ? 'open' : 'locked'}">
-              ${completed ? `CLEARED${bestRank ? ` · ${bestRank}` : ''}` : unlocked ? 'UNLOCKED' : 'LOCKED'}
-            </span>
+          <div class="level-thumb-wrap">
+            <img class="level-thumb" src="${thumbSrc}" alt="Level ${meta.id} – ${meta.name}" />
+            <div class="level-thumb-scrim"></div>
+            <span class="level-num-pill">0${meta.id}</span>
+            <span class="level-easy-pill">★ EASY</span>
+            ${
+              !unlocked
+                ? `<div class="level-lock-overlay" aria-hidden="true">
+                    <div class="lock-sigil">🔒</div>
+                   </div>`
+                : completed
+                  ? `<span class="level-cleared-ribbon">CLEARED${bestRank ? ` · ${bestRank}` : ''}</span>`
+                  : ''
+            }
           </div>
-          <h4>${meta.name}</h4>
-          <p class="level-diff">${meta.difficulty}</p>
-          <p class="level-desc">${meta.subtitle}</p>
-          <p class="level-best">${bestTime !== null ? `Best Time: ${bestTime.toFixed(1)}s` : 'No record yet'}</p>
+          <div class="level-card-body">
+            <h4>LEVEL ${meta.id} – ${meta.name.toUpperCase()}</h4>
+            <p class="level-desc">${meta.subtitle}</p>
+          </div>
+          <div class="level-card-foot">
+            <span class="level-req-text">${footerLeft}</span>
+            ${ctaMarkup}
+          </div>
         `;
         if (unlocked) {
           card.addEventListener('click', () => {

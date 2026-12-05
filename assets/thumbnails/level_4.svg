@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 140">
+  <rect width="360" height="140" fill="#061C2C"/>
+  <!-- Copper branching pipe network -->
+  <path d="M20,104 L110,104 L110,42 L240,42 M110,104 L285,104 L285,56 M180,42 L180,104 M240,42 L340,42" fill="none" stroke="#87583F" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M20,104 L110,104 L110,42 L240,42 M110,104 L285,104 L285,56 M180,42 L180,104 M240,42 L340,42" fill="none" stroke="#B58A4A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Glowing cyan routed waves inside pipes -->
+  <path d="M24,104 L110,104 L110,42 L332,42 M110,104 L285,104 L285,52" fill="none" stroke="#68E4E0" stroke-width="3"/>
+  <!-- Junction splitter & relay nodes -->
+  <polygon points="110,88 126,104 110,120 94,104" fill="#167C80" stroke="#68E4E0" stroke-width="2.5"/>
+  <circle cx="110" cy="42" r="13" fill="#253D47" stroke="#E2B870" stroke-width="3"/>
+  <line x1="100" y1="50" x2="120" y2="34" stroke="#68E4E0" stroke-width="3"/>
+  <polygon points="180,28 194,42 180,56 166,42" fill="#167C80" stroke="#68E4E0" stroke-width="2.5"/>
+  <circle cx="285" cy="104" r="13" fill="#253D47" stroke="#E2B870" stroke-width="3"/>
+  <line x1="275" y1="112" x2="295" y2="96" stroke="#68E4E0" stroke-width="3"/>
+  <circle cx="285" cy="42" r="14" fill="#103B4A" stroke="#68E4E0" stroke-width="3"/>
+  <circle cx="285" cy="42" r="6" fill="#FFFFFF"/>
+</svg>

@@ -70,15 +70,27 @@ test('All 17 JS modules parse cleanly and execute in order', () => {
 
 const GG = global.GalleonGame;
 
-test('Asset manifest resolves all 14 standalone SVG assets on disk', () => {
+test('Asset manifest resolves all 19 standalone SVG assets on disk', () => {
   const loader = new GG.AssetLoader();
   const list = loader.getManifest();
-  assert.strictEqual(list.length, 14);
+  assert.strictEqual(list.length, 19);
   list.forEach((rel) => {
     const full = path.join(ROOT, rel);
     assert(fs.existsSync(full), `Missing SVG asset: ${rel}`);
     const content = fs.readFileSync(full, 'utf8');
     assert(content.includes('<svg'), `Invalid SVG: ${rel}`);
+  });
+});
+
+test('Level catalog enforces Easy difficulty and 5 unique level thumbnails', () => {
+  const lm = new GG.LevelManager();
+  const cat = lm.getCatalog();
+  assert.strictEqual(cat.length, 5);
+  const thumbs = new Set();
+  cat.forEach((meta) => {
+    assert.strictEqual(meta.difficulty, 'Easy', `Expected Easy on level ${meta.id}`);
+    assert(meta.thumbnail && !thumbs.has(meta.thumbnail), `Duplicate/missing thumbnail on level ${meta.id}`);
+    thumbs.add(meta.thumbnail);
   });
 });
 

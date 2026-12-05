@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 140">
+  <defs>
+    <radialGradient id="core5" cx="0.5" cy="0.5" r="0.55">
+      <stop offset="0%" stop-color="#68E4E0" stop-opacity="0.85"/>
+      <stop offset="35%" stop-color="#167C80" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#04101B"/>
+    </radialGradient>
+  </defs>
+  <rect width="360" height="140" fill="#04101B"/>
+  <rect width="360" height="140" fill="url(#core5)"/>
+  <!-- Concentric ancient sanctum rings -->
+  <circle cx="180" cy="70" r="60" fill="none" stroke="#B58A4A" stroke-width="5" stroke-dasharray="16 8"/>
+  <circle cx="180" cy="70" r="46" fill="none" stroke="#68E4E0" stroke-width="2.5" opacity="0.8"/>
+  <circle cx="180" cy="70" r="32" fill="none" stroke="#E2B870" stroke-width="3.5"/>
+  <!-- Radiating cyan energy beams -->
+  <line x1="20" y1="70" x2="340" y2="70" stroke="#68E4E0" stroke-width="4" opacity="0.7"/>
+  <line x1="70" y1="15" x2="290" y2="125" stroke="#68E4E0" stroke-width="2.5" opacity="0.55"/>
+  <line x1="290" y1="15" x2="70" y2="125" stroke="#68E4E0" stroke-width="2.5" opacity="0.55"/>
+  <!-- Giant glowing energy core -->
+  <circle cx="180" cy="70" r="20" fill="#68E4E0"/>
+  <circle cx="180" cy="70" r="10" fill="#FFFFFF"/>
+  <!-- Sanctum pillars -->
+  <rect x="28" y="16" width="14" height="108" fill="#182C38" stroke="#87583F" stroke-width="2"/>
+  <rect x="318" y="16" width="14" height="108" fill="#182C38" stroke="#87583F" stroke-width="2"/>
+</svg>

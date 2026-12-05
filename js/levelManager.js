@@ -11,8 +11,9 @@
     {
       id: 1,
       name: 'The Silent Hold',
-      difficulty: 'Tutorial / Medium',
-      subtitle: 'Learn wave splitting, 45° mirror switches, and stealth cover inside the flooded cargo hold.',
+      difficulty: 'Easy',
+      thumbnail: 'assets/thumbnails/level_1.svg',
+      subtitle: 'Ancient underwater cargo hold with wooden crates, barrels, and first brass interferometer arrays.',
       story:
         'Descending through a breached hull plank, you enter the forward cargo hold. A single brass Interferometer emitter floods the upper channel with unstable cyan ripples while a rusted cannon ballast patrols the lower deck.',
       objective:
@@ -22,8 +23,9 @@
     {
       id: 2,
       name: 'The Twin Channels',
-      difficulty: 'Medium-Hard',
-      subtitle: 'Balance two converging brass conduits while timing dual cannon ballast rails.',
+      difficulty: 'Easy',
+      thumbnail: 'assets/thumbnails/level_2.svg',
+      subtitle: 'Twin glowing cyan conduits pulsing across a riveted dual-deck mechanical room.',
       story:
         'Deeper inside the galleon, twin pressure ducts amplify each other into violent resonance. Only synchronized counter-phases across both chambers will calm the timber bulkheads.',
       objective:
@@ -33,8 +35,9 @@
     {
       id: 3,
       name: 'The Engine Chamber',
-      difficulty: 'Hard',
-      subtitle: 'Navigate multi-deck gear catwalks and lock the Engine Pulse Harmonic Stabilizer.',
+      difficulty: 'Easy',
+      thumbnail: 'assets/thumbnails/level_3.svg',
+      subtitle: 'Towering brass gears and a pulsing central engine requiring Harmonic Stabilization.',
       story:
         'Huge brass flywheels churn the flooded engine bay. Every 7 seconds, an Engine Pulse flips Mirror M2’s reflected phase by 180°—requiring you to align the grid and trigger the Stabilizer before exiting.',
       objective:
@@ -44,8 +47,9 @@
     {
       id: 4,
       name: 'The Depth Junction',
-      difficulty: 'Very Hard',
-      subtitle: 'Route high-amplitude waves through branching relays with zero conduit leaks.',
+      difficulty: 'Easy',
+      thumbnail: 'assets/thumbnails/level_4.svg',
+      subtitle: 'Branching copper pipe networks and glowing zero-leak wave relay junctions.',
       story:
         'High-pressure brass conduits crisscross this sunken junction. Stray ripples colliding with corroded ribs destabilize the chamber instantly—every splitter and relay mirror must lock cleanly into dual interference chambers.',
       objective:
@@ -55,8 +59,9 @@
     {
       id: 5,
       name: 'The Lost Core',
-      difficulty: 'Extreme / Finale',
-      subtitle: 'Synchronize three converging core chambers, tame the Engine Pulse, and restore the Galleon Interferometer.',
+      difficulty: 'Easy',
+      thumbnail: 'assets/thumbnails/level_5.svg',
+      subtitle: 'Ancient sanctum housing a giant radiant cyan energy core and three converging rings.',
       story:
         'At the heart of the sunken galleon towers the prime brass Interferometer Core. Destructive ripples lash across three harmonic chambers at once while the Core Engine Pulse shifts mirror phases.',
       objective:
@@ -93,7 +98,7 @@
     return {
       id: 1,
       name: 'The Silent Hold',
-      difficulty: 'Tutorial / Medium',
+      difficulty: 'Easy',
       subtitle: LEVEL_CATALOG[0].subtitle,
       objective: LEVEL_CATALOG[0].objective,
       theme: 'hold',
@@ -182,7 +187,7 @@
     return {
       id: 2,
       name: 'The Twin Channels',
-      difficulty: 'Medium-Hard',
+      difficulty: 'Easy',
       subtitle: LEVEL_CATALOG[1].subtitle,
       objective: LEVEL_CATALOG[1].objective,
       theme: 'channels',
@@ -315,7 +320,7 @@
     return {
       id: 3,
       name: 'The Engine Chamber',
-      difficulty: 'Hard',
+      difficulty: 'Easy',
       subtitle: LEVEL_CATALOG[2].subtitle,
       objective: LEVEL_CATALOG[2].objective,
       theme: 'engine',
@@ -457,7 +462,7 @@
     return {
       id: 4,
       name: 'The Depth Junction',
-      difficulty: 'Very Hard',
+      difficulty: 'Easy',
       subtitle: LEVEL_CATALOG[3].subtitle,
       objective: LEVEL_CATALOG[3].objective,
       theme: 'junction',
@@ -610,7 +615,7 @@
     return {
       id: 5,
       name: 'The Lost Core',
-      difficulty: 'Extreme / Finale',
+      difficulty: 'Easy',
       subtitle: LEVEL_CATALOG[4].subtitle,
       objective: LEVEL_CATALOG[4].objective,
       theme: 'core',

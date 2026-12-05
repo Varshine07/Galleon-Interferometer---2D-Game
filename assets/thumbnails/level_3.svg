@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 140">
+  <defs>
+    <radialGradient id="eng" cx="0.5" cy="0.5" r="0.6">
+      <stop offset="0%" stop-color="#1A586B"/>
+      <stop offset="100%" stop-color="#051623"/>
+    </radialGradient>
+  </defs>
+  <rect width="360" height="140" fill="url(#eng)"/>
+  <!-- Interlocking huge brass gears -->
+  <g stroke="#B58A4A" fill="#5D4224" opacity="0.85">
+    <circle cx="96" cy="76" r="42" stroke-width="8" stroke-dasharray="12 6"/>
+    <circle cx="96" cy="76" r="24" fill="#0B2434" stroke-width="3"/>
+    <circle cx="264" cy="70" r="42" stroke-width="8" stroke-dasharray="12 6"/>
+    <circle cx="264" cy="70" r="24" fill="#0B2434" stroke-width="3"/>
+  </g>
+  <!-- Glowing central turbine engine -->
+  <circle cx="180" cy="70" r="48" fill="#182C38" stroke="#E2B870" stroke-width="5"/>
+  <circle cx="180" cy="70" r="35" fill="none" stroke="#68E4E0" stroke-width="4" stroke-dasharray="14 6"/>
+  <circle cx="180" cy="70" r="22" fill="#E7A33B" opacity="0.25"/>
+  <circle cx="180" cy="70" r="14" fill="#68E4E0"/>
+  <!-- Steam conduits & pulse wave -->
+  <rect x="0" y="18" width="360" height="7" fill="#87583F"/>
+  <rect x="0" y="116" width="360" height="7" fill="#87583F"/>
+  <line x1="18" y1="70" x2="132" y2="70" stroke="#68E4E0" stroke-width="3"/>
+  <line x1="228" y1="70" x2="342" y2="70" stroke="#E7A33B" stroke-width="3" stroke-dasharray="6 4"/>
+</svg>

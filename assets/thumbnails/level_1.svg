@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 140">
+  <defs>
+    <linearGradient id="bg1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0D3B4E"/>
+      <stop offset="100%" stop-color="#051724"/>
+    </linearGradient>
+    <linearGradient id="ray1" x1="0.2" y1="0" x2="0.6" y2="1">
+      <stop offset="0%" stop-color="#68E4E0" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#071B2B" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="360" height="140" fill="url(#bg1)"/>
+  <polygon points="55,0 135,0 210,140 95,140" fill="url(#ray1)"/>
+  <!-- Hull ribs & beams -->
+  <rect x="0" y="14" width="360" height="8" fill="#4A2F1E"/>
+  <rect x="30" y="0" width="14" height="140" fill="#1C2C36" opacity="0.8"/>
+  <rect x="316" y="0" width="14" height="140" fill="#1C2C36" opacity="0.8"/>
+  <rect x="0" y="114" width="360" height="26" fill="#2B1C13"/>
+  <rect x="0" y="114" width="360" height="4" fill="#B58A4A"/>
+  <!-- Wooden cargo crates -->
+  <rect x="38" y="72" width="44" height="42" rx="3" fill="#5E3C24" stroke="#B58A4A" stroke-width="2"/>
+  <line x1="42" y1="76" x2="78" y2="110" stroke="#8C6239" stroke-width="2"/>
+  <line x1="78" y1="76" x2="42" y2="110" stroke="#8C6239" stroke-width="2"/>
+  <rect x="64" y="42" width="34" height="30" rx="3" fill="#4A2F1E" stroke="#B58A4A" stroke-width="2"/>
+  <!-- Oak barrel -->
+  <ellipse cx="122" cy="94" rx="18" ry="21" fill="#6B4429" stroke="#B58A4A" stroke-width="2"/>
+  <line x1="106" y1="86" x2="138" y2="86" stroke="#302116" stroke-width="3"/>
+  <line x1="106" y1="103" x2="138" y2="103" stroke="#302116" stroke-width="3"/>
+  <!-- Brass interferometer stand & glowing cyan wave -->
+  <circle cx="205" cy="70" r="20" fill="#183847" stroke="#B58A4A" stroke-width="3.5"/>
+  <circle cx="205" cy="70" r="9" fill="#68E4E0"/>
+  <polygon points="278,52 296,70 278,88 260,70" fill="#253D47" stroke="#68E4E0" stroke-width="2.5"/>
+  <line x1="224" y1="70" x2="260" y2="70" stroke="#68E4E0" stroke-width="3.5"/>
+  <line x1="278" y1="52" x2="278" y2="20" stroke="#68E4E0" stroke-width="2.5" stroke-dasharray="5 3"/>
+  <circle cx="278" cy="20" r="8" fill="#103B4A" stroke="#68E4E0" stroke-width="2"/>
+  <!-- Bubbles -->
+  <circle cx="165" cy="36" r="3" fill="#68E4E0" opacity="0.5"/>
+  <circle cx="242" cy="30" r="2" fill="#68E4E0" opacity="0.6"/>
+</svg>
