@@ -1,565 +1,382 @@
 /**
  * main.js
- * Main game loop, state machine, interaction logic, Level 1 tutorial progression, and coordination.
+ * Application entry point, requestAnimationFrame loop, state transitions, and player-world orchestration.
  */
 (function (global) {
   'use strict';
 
   const GG = (global.GalleonGame = global.GalleonGame || {});
 
-  class GameController {
+  class GalleonInterferometerApp {
     constructor() {
       this.canvas = document.getElementById('game-canvas');
-      this.save = new GG.SaveManager();
-      this.assets = new GG.AssetLoader();
-      this.assets.preloadAll();
-      this.audio = new GG.AudioManager(this.save);
-      this.artwork = new GG.ArtworkFactory();
-      this.solver = new GG.WavePhysicsSolver();
+      this.saveSystem = new GG.SaveSystem();
+      this.levelManager = new GG.LevelManager();
+      this.waveSolver = new GG.WavePhysicsSolver();
       this.interferometer = new GG.InterferometerController();
+      this.gameState = new GG.GameStateManager();
+      this.audio = new GG.AudioManager(this.saveSystem);
+      this.artwork = new GG.ArtworkEngine();
+      this.cinematic = new GG.CinematicDirector(this.artwork);
       this.renderer = new GG.GameRenderer(this.canvas, this.artwork);
       this.input = new GG.InputManager(this.canvas);
-      this.cinematic = new GG.CinematicController(this.artwork, this.audio);
+      this.particles = new GG.AmbientParticles(46);
+      this.assetLoader = new GG.AssetLoader();
 
-      this.menuParticles = new GG.AmbientParticles(42);
-      this.state = new GG.GameStateManager();
-      this.appState = 'boot'; // 'cinematic' | 'menu' | 'briefing' | 'playing' | 'paused' | 'victory' | 'gameover'
-
-      this.currentLevelId = 1;
-      this.briefedLevelId = 1;
-      this.level = null;
+      this.currentLevel = null;
       this.player = null;
-      this.particles = null;
       this.waveSolution = null;
-
-      this.stability = 100;
-      this.cancelHoldTimer = 0;
-      this.exitUnlocked = false;
-      this.coreRestored = false;
-      this.coreRestoreTimer = 0;
-      this.elapsedLevelTime = 0;
-      this.selectedSplitterId = null;
-      this.nearTarget = null;
-      this.transientNotice = '';
-      this.transientNoticeTimer = 0;
-      this.shakeAmount = 0;
-
-      this.prevAllCancelled = false;
-      this.prevAnyClash = false;
-      this.maxTutorialStep = 1;
-
-      this.ui = new GG.UIManager(this.save, this.audio, {
-        onSkipIntro: () => this.finishCinematic(),
-        onReplayIntro: () => this.startCinematic(),
-        onPlay: () => {
-          const nextId = this.save.getHighestUnlockedLevel();
-          this.openBriefing(nextId);
-        },
-        onSelectLevel: (id) => this.openBriefing(id),
-        onStartBriefedLevel: () => this.startLevel(this.briefedLevelId),
-        onPause: () => this.pauseGame(),
-        onResume: () => this.resumeGame(),
-        onRestartLevel: () => this.startLevel(this.currentLevelId),
-        onVictoryContinue: () => this.handleVictoryContinue(),
-        onReturnToMenu: () => this.returnToMenu(),
-        onExitAttempt: () => this.handleExitAttempt(),
-      });
-
-      this.lastFrameTime = performance.now();
-      this.totalTime = 0;
+      this.lastTime = 0;
+      this.globalTime = 0;
       this.rafId = null;
 
-      this._boot();
-    }
-
-    _boot() {
-      if (!this.save.isIntroCompleted()) {
-        this.startCinematic();
-      } else {
-        this.returnToMenu();
-      }
-      this.rafId = global.requestAnimationFrame((ts) => this._loop(ts));
-    }
-
-    startCinematic() {
-      this.audio.stopAmbience();
-      this.appState = 'cinematic';
-      this.ui.showScreen('cinematic');
-      this.cinematic.start(() => this.finishCinematic());
-    }
-
-    finishCinematic() {
-      this.cinematic.stop();
-      this.save.markIntroCompleted();
-      this.returnToMenu();
-    }
-
-    returnToMenu() {
-      this.cinematic.stop();
-      this.audio.stopAmbience();
-      this.input.clearAll();
-      this.appState = 'menu';
-      this.ui.showMainMenu();
-    }
-
-    openBriefing(levelId) {
-      const def = GG.LEVEL_DEFS[levelId];
-      if (!def || !this.save.isLevelUnlocked(levelId)) return;
-      this.briefedLevelId = levelId;
-      this.appState = 'briefing';
-      this.ui.showBriefing(def);
-    }
-
-    startLevel(levelId) {
-      const def = GG.LEVEL_DEFS[levelId];
-      if (!def) return;
-
-      this.currentLevelId = levelId;
-      this.state.currentLevelId = levelId;
-      this.state.resetLevelMetrics();
-      this.level = GG.createLevelInstance(levelId);
-      this.player = new GG.PlayerController(def.spawn.x, def.spawn.y);
-      this.particles = new GG.AmbientParticles(46);
-
-      this.stability = 100;
-      this.cancelHoldTimer = 0;
-      this.exitUnlocked = false;
-      this.coreRestored = false;
-      this.coreRestoreTimer = 0;
-      this.elapsedLevelTime = 0;
-      this.selectedSplitterId = this.level.splitters[0] ? this.level.splitters[0].id : null;
-      this.nearTarget = null;
-      this.transientNotice = '';
-      this.transientNoticeTimer = 0;
-      this.shakeAmount = 0;
-      this.maxTutorialStep = 1;
-
-      this.waveSolution = this.solver.solve(this.level);
-      this.prevAllCancelled = this.waveSolution.allCancelled;
-      this.prevAnyClash = this.waveSolution.anyClash;
-
-      this.input.clearAll();
-      this.appState = 'playing';
-      this.ui.showGameplayHUD(def);
-      this.audio.startAmbience();
-    }
-
-    pauseGame() {
-      if (this.appState !== 'playing') return;
-      this.appState = 'paused';
-      this.audio.stopAmbience();
-      this.input.clearAll();
-      this.ui.showScreen('pause');
-    }
-
-    resumeGame() {
-      if (this.appState !== 'paused') return;
-      this.appState = 'playing';
-      this.ui.showGameplayHUD(GG.LEVEL_DEFS[this.currentLevelId]);
-      this.audio.startAmbience();
-    }
-
-    handleVictoryContinue() {
-      const nextId = this.currentLevelId + 1;
-      if (GG.CONFIG.PLAYABLE_LEVEL_IDS.includes(nextId) && this.save.isLevelUnlocked(nextId)) {
-        this.openBriefing(nextId);
-      } else {
-        this.returnToMenu();
-      }
-    }
-
-    handleExitAttempt() {
-      this.save.save();
-      this.ui.showScreen('exit');
-      try {
-        global.close();
-      } catch (_err) {
-        // Browsers ignore window.close() for non-script-opened tabs; exit modal informs user cleanly.
-      }
-    }
-
-    _loop(timestamp) {
-      const dt = Math.min(0.05, Math.max(0.001, (timestamp - this.lastFrameTime) / 1000));
-      this.lastFrameTime = timestamp;
-      this.totalTime += dt;
-
-      this._handleGlobalKeys();
-
-      this.renderer.beginFrame();
-
-      if (this.appState === 'cinematic') {
-        const info = this.cinematic.update(dt);
-        if (info) {
-          this.ui.updateCinematic(info);
-          this.cinematic.render(this.renderer.ctx);
-        }
-      } else if (this.appState === 'playing') {
-        this._updateGameplay(dt);
-        this.renderer.renderGameplay(
-          {
-            level: this.level,
-            player: this.player,
-            waveSolution: this.waveSolution,
-            particles: this.particles,
-            nearTarget: this.nearTarget,
-            selectedSplitterId: this.selectedSplitterId,
-            exitUnlocked: this.exitUnlocked,
-            coreRestored: this.coreRestored,
-            stability: this.stability,
-            tutorialTarget:
-              this.level.hasTutorial && this.save.data.gameplaySettings.showHints
-                ? this.state.computeTutorialStep(this.level, this.player, this.waveSolution).target
-                : null,
-            shakeAmount: this.save.data.gameplaySettings.screenShake ? this.shakeAmount : 0,
-          },
-          this.totalTime
-        );
-      } else if (
-        this.appState === 'paused' ||
-        this.appState === 'victory' ||
-        this.appState === 'gameover'
-      ) {
-        // Render frozen chamber backdrop beneath modal
-        if (this.level && this.player && this.waveSolution) {
-          this.renderer.renderGameplay(
-            {
-              level: this.level,
-              player: this.player,
-              waveSolution: this.waveSolution,
-              particles: this.particles,
-              nearTarget: null,
-              selectedSplitterId: this.selectedSplitterId,
-              exitUnlocked: this.exitUnlocked,
-              coreRestored: this.coreRestored,
-              shakeAmount: 0,
-            },
-            this.totalTime
-          );
-        }
-      } else {
-        this.menuParticles.update(dt, this.totalTime);
-        this.renderer.renderMenuBackdrop(this.totalTime, this.menuParticles);
-      }
-
-      this.input.endFrame();
-      this.rafId = global.requestAnimationFrame((ts) => this._loop(ts));
-    }
-
-    _handleGlobalKeys() {
-      if (this.input.wasPressed('Escape')) {
-        if (this.appState === 'playing') {
-          this.pauseGame();
-        } else if (this.appState === 'paused') {
-          if (!this.ui.screens.settings.classList.contains('hidden')) {
-            this.ui.showScreen('pause');
-          } else {
-            this.resumeGame();
-          }
-        } else if (this.appState === 'cinematic') {
-          this.finishCinematic();
-        } else if (this.appState === 'briefing' || this.appState === 'menu') {
-          this.ui.showMainMenu();
-          this.appState = 'menu';
-        }
-      }
-
-      if (this.input.wasPressed('Enter')) {
-        if (this.appState === 'briefing') {
-          this.startLevel(this.briefedLevelId);
-        }
-      }
-
-      if (this.input.wasPressed('KeyR')) {
-        if (this.appState === 'playing' || this.appState === 'paused' || this.appState === 'gameover') {
-          this.startLevel(this.currentLevelId);
-        }
-      }
-    }
-
-    _updateGameplay(dt) {
-      if (this.coreRestored) {
-        this.coreRestoreTimer += dt;
-        this.particles.update(dt, this.totalTime);
-        if (Math.random() < dt * 8 && this.level.centralCore) {
-          this.particles.spawnBurst(this.level.centralCore.x, this.level.centralCore.y - 10, '#68E4E0', 6);
-        }
-        if (this.coreRestoreTimer >= 2.1) {
-          this._triggerVictory();
-        }
-        return;
-      }
-
-      this.elapsedLevelTime += dt;
-      if (this.shakeAmount > 0) this.shakeAmount = Math.max(0, this.shakeAmount - dt * 22);
-      if (this.transientNoticeTimer > 0) {
-        this.transientNoticeTimer = Math.max(0, this.transientNoticeTimer - dt);
-      }
-
-      // 0. Update Engine Pulse / Core Sync cycle if active
-      this.interferometer.updateEnginePulse(this.level, this.elapsedLevelTime, this.audio);
-
-      // 1. Stealth crouch toggle
-      if (this.input.wasPressed('Space')) {
-        if (this.player.toggleCrouch()) {
-          this.audio.playBubble();
-        }
-      }
-
-      // 2. Player movement & ladder climbing
-      this.player.update(dt, this.input, this.level, this.audio);
-      if (Math.abs(this.player.vx) > 20 && !this.player.crouching && Math.random() < dt * 7) {
-        this.particles.spawnRipple(this.player.x, this.player.y - 2, 24, 'rgba(104, 228, 224, 0.75)');
-      }
-
-      // 3. Smooth visual interpolation on mirrors & splitters
-      this.interferometer.updateVisualInterpolation(this.level, dt);
-
-      // 4. Proximity detection for interactive machinery
-      this.nearTarget = this.interferometer.findNearestInteractable(
-        this.level,
-        this.player,
-        this.waveSolution,
-        this.exitUnlocked
-      );
-
-      // 5. Keyboard E / Q & Mouse click interactions
-      if (this.input.wasPressed('KeyE')) {
-        if (this.nearTarget) {
-          this._activateTarget(this.nearTarget);
-        }
-      }
-
-      if (this.input.wasPressed('KeyQ')) {
-        const nearSplitter = this.interferometer.findNearestSplitter(this.level, this.player);
-        if (nearSplitter) {
-          this.selectedSplitterId = nearSplitter.id;
-          this._shiftSplitter(nearSplitter);
-        } else {
-          this._setNotice('Walk closer to a Wave-Splitter to shift it with [Q]');
-        }
-      }
-
-      const clicks = this.input.consumeClicks();
-      for (const click of clicks) {
-        this._handleCanvasClick(click.x, click.y);
-      }
-
-      // 6. Solve real-time wave propagation & interference
-      this.waveSolution = this.solver.solve(this.level);
-
-      if (this.waveSolution.allCancelled && !this.prevAllCancelled) {
-        this.audio.playWaveCancel();
-        this.level.chambers.forEach((ch) => {
-          this.particles.spawnBurst(ch.x, ch.y, '#68E4E0', 20);
-        });
-      } else if (this.waveSolution.anyClash && !this.prevAnyClash) {
-        this.audio.playFailedAlignment();
-        this.shakeAmount = Math.max(this.shakeAmount, 5);
-      }
-      this.prevAllCancelled = this.waveSolution.allCancelled;
-      this.prevAnyClash = this.waveSolution.anyClash;
-
-      // 7. Stability meter & Exit unlock
-      const collapsed = this.state.updateStability(this.level, this.waveSolution, dt);
-      this.stability = this.state.stability;
-      this.cancelHoldTimer = this.state.cancelHoldTimer;
-      this.exitUnlocked = this.state.exitUnlocked;
-      if (collapsed) {
-        this._triggerGameOver('Interferometer resonance collapsed! Destructive ripples overwhelmed the hull.');
-        return;
-      }
-
-      // 8. Cannon Ballast update & collision check
-      for (const b of this.level.ballasts) {
-        b.update(dt, this.audio, this.player);
-        if (b.state === 'surge') {
-          this.shakeAmount = Math.max(this.shakeAmount, 2.2);
-        }
-        if (b.checkPlayerHit(this.player)) {
-          this.audio.playCollision();
-          this.shakeAmount = 14;
-          this.particles.spawnBurst(this.player.x, this.player.y - 30, '#E7A33B', 18);
-          this._triggerGameOver('Struck by surging cannon ballast! Crouch [Space] inside cargo cover when the warning flashes.');
-          return;
-        }
-      }
-
-      // 9. Particles & HUD
-      this.particles.update(dt, this.totalTime);
-      const hudTarget = this.transientNoticeTimer > 0
-        ? { prompt: this.transientNotice }
-        : this.nearTarget;
-
-      const tutStep = this.level.hasTutorial
-        ? this.state.computeTutorialStep(this.level, this.player, this.waveSolution)
-        : null;
-      this.ui.updateHUD({
-        stability: this.stability,
-        waveSolution: this.waveSolution,
-        level: this.level,
-        player: this.player,
-        nearTarget: hudTarget,
-        tutorialStep: tutStep,
-        exitUnlocked: this.exitUnlocked,
-        elapsedTime: this.elapsedLevelTime,
+      this.hud = new GG.HudManager(this.saveSystem, this.levelManager, this.audio, {
+        onSkipIntro: () => this._finishIntro(),
+        onNewGame: () => this._startLevelBriefing(1),
+        onContinue: () => this._startLevelBriefing(this.saveSystem.getHighestUnlockedLevel()),
+        onSelectLevel: (id) => this._startLevelBriefing(id),
+        onReplayIntro: () => this._playIntro(),
+        onStartBriefedLevel: () => this._launchLevel(this.gameState.briefedLevelId),
+        onRestartLevel: () => this._launchLevel(this.gameState.currentLevelId),
+        onNextLevel: () => this._launchLevel(Math.min(5, this.gameState.currentLevelId + 1)),
+        onPause: () => this._pauseGame(),
+        onResume: () => this._resumeGame(),
+        onQuitToMenu: () => this._enterMenu(),
       });
+
+      this._onPageHide = () => this.cleanup();
+      global.addEventListener('pagehide', this._onPageHide);
+      global.GalleonApp = this;
     }
 
-    _handleCanvasClick(x, y) {
-      const pc = this.player.getCenter();
-      const reach = GG.CONFIG.PLAYER.clickInteractRadius;
+    boot() {
+      this.assetLoader.preloadAll().catch(() => {});
+      this.hud.refreshMenu();
+      this.hud.syncSettingsUi();
 
-      for (const sw of this.level.switches) {
-        if (Math.hypot(x - sw.x, y - sw.y) <= 34) {
-          if (Math.hypot(pc.x - sw.x, pc.y - sw.y) <= reach) {
-            this._toggleSwitch(sw);
-          } else {
-            this._setNotice(`Move closer to Switch ${sw.id} to toggle it!`);
-          }
-          return;
-        }
-      }
-
-      for (const sp of this.level.splitters) {
-        if (Math.hypot(x - sp.x, y - sp.y) <= 38) {
-          if (Math.hypot(pc.x - sp.x, pc.y - sp.y) <= reach) {
-            this.selectedSplitterId = sp.id;
-            this._shiftSplitter(sp);
-          } else {
-            this._setNotice(`Move closer to Splitter ${sp.id} to shift it!`);
-          }
-          return;
-        }
-      }
-
-      if (this.level.stabilizer) {
-        const st = this.level.stabilizer;
-        if (Math.hypot(x - st.x, y - st.y) <= 44) {
-          if (Math.hypot(pc.x - st.x, pc.y - st.y) <= reach) {
-            this._activateStabilizer();
-          } else {
-            this._setNotice(`Move closer to ${st.label} to activate it!`);
-          }
-          return;
-        }
-      }
-
-      if (this.level.exit && Math.hypot(x - this.level.exit.x, y - this.level.exit.y) <= 48) {
-        if (this.exitUnlocked && Math.hypot(pc.x - this.level.exit.x, pc.y - this.level.exit.y) <= reach) {
-          this._triggerVictory();
-        } else if (!this.exitUnlocked) {
-          this._setNotice('Stabilize the interferometer first to unlock the Exit Hatch!');
-        }
-      }
-    }
-
-    _activateTarget(target) {
-      if (target.kind === 'switch') {
-        this._toggleSwitch(target.obj);
-      } else if (target.kind === 'splitter') {
-        this.selectedSplitterId = target.obj.id;
-        this._shiftSplitter(target.obj);
-      } else if (target.kind === 'stabilizer') {
-        this._activateStabilizer();
-      } else if (target.kind === 'exit') {
-        if (this.exitUnlocked) {
-          this._triggerVictory();
-        } else {
-          this._setNotice('Channel waves are still unstable! Cancel ripples first.');
-          this.audio.playFailedAlignment();
-        }
-      }
-    }
-
-    _activateStabilizer() {
-      const st = this.level.stabilizer;
-      if (!st || this.level.stabilizerActivated) return;
-      if (!this.waveSolution.allCancelled) {
-        this._setNotice('All required channels must be cancelled before locking the stabilizer!');
-        this.audio.playFailedAlignment();
-        return;
-      }
-
-      this.level.stabilizerActivated = true;
-      if (this.level.enginePulse) {
-        this.level.enginePulse.locked = true;
-      }
-      this.player.triggerActionAnim('interact', 0.4);
-      this.audio.playWaveCancel();
-      this.particles.spawnBurst(st.x, st.y - 16, '#68E4E0', 22);
-
-      if (st.isFinalCore) {
-        // Level 5 Final Restoration Sequence: halt ballasts, dissolve ripples, glow steadily
-        this.level.ballasts.forEach((b) => b.halt());
-        this.coreRestored = true;
-        this.coreRestoreTimer = 0;
-        this.player.setOutcome('victory');
-        this.audio.playLevelComplete();
-        if (this.level.centralCore) {
-          this.particles.spawnBurst(this.level.centralCore.x, this.level.centralCore.y, '#68E4E0', 36);
-        }
-        this._setNotice('THE INTERFEROMETER IS RESTORED!');
+      if (this.saveSystem.isIntroCompleted()) {
+        this._enterMenu();
       } else {
-        this.exitUnlocked = true;
-        this._setNotice(`${st.label} locked! Exit Hatch unlocked.`);
+        this._playIntro();
       }
+
+      this.lastTime = performance.now();
+      const tick = (now) => {
+        const rawDt = (now - this.lastTime) / 1000;
+        this.lastTime = now;
+        const dt = Math.min(0.05, Math.max(0.001, rawDt));
+        this.globalTime += dt;
+        this._update(dt);
+        this._render();
+        this.input.endFrame();
+        this.rafId = global.requestAnimationFrame(tick);
+      };
+      this.rafId = global.requestAnimationFrame(tick);
     }
 
-    _shiftSplitter(splitter) {
-      this.interferometer.shiftSplitter(splitter, this.player, this.audio, this.particles);
+    _playIntro() {
+      this.input.clearAll();
+      this.gameState.appState = 'cinematic';
+      this.hud.showScreen('cinematic-overlay');
+      this.cinematic.start(() => this._finishIntro());
     }
 
-    _toggleSwitch(sw) {
-      this.interferometer.toggleSwitch(sw, this.level, this.player, this.audio, this.particles);
+    _finishIntro() {
+      this.saveSystem.markIntroCompleted();
+      this.cinematic.active = false;
+      this._enterMenu();
     }
 
-    _setNotice(text) {
-      this.transientNotice = text;
-      this.transientNoticeTimer = 2.0;
+    _enterMenu() {
+      this.input.clearAll();
+      this.gameState.appState = 'menu';
+      this.hud.refreshMenu();
+      this.hud.showScreen('main-menu');
+    }
+
+    _startLevelBriefing(levelId) {
+      this.input.clearAll();
+      this.gameState.appState = 'briefing';
+      this.gameState.briefedLevelId = levelId;
+      this.hud.showBriefing(levelId);
+    }
+
+    _launchLevel(levelId) {
+      this.input.clearAll();
+      this.currentLevel = this.levelManager.createLevel(levelId);
+      this.player = new GG.PlayerController(this.currentLevel.spawn.x, this.currentLevel.spawn.y);
+      this.gameState.currentLevelId = levelId;
+      this.gameState.resetLevelMetrics();
+      this.gameState.appState = 'playing';
+      this.waveSolution = this.waveSolver.solve(this.currentLevel);
+      this.hud.showScreen('gameplay-hud');
+    }
+
+    _pauseGame() {
+      if (this.gameState.appState !== 'playing') return;
+      this.input.clearAll();
+      this.gameState.appState = 'paused';
+      this.hud.showPause(this.currentLevel);
+    }
+
+    _resumeGame() {
+      if (this.gameState.appState !== 'paused') return;
+      this.input.clearAll();
+      this.gameState.appState = 'playing';
+      this.hud.showScreen('gameplay-hud');
     }
 
     _triggerVictory() {
-      this.appState = 'victory';
+      this.input.clearAll();
       this.player.setOutcome('victory');
-      this.audio.stopAmbience();
-      this.audio.playLevelComplete();
-
-      const def = GG.LEVEL_DEFS[this.currentLevelId];
-      const record = this.save.recordLevelCompletion(
-        this.currentLevelId,
-        this.elapsedLevelTime,
-        this.stability
+      this.gameState.appState = 'victory';
+      if (this.audio) this.audio.playLevelComplete();
+      const record = this.saveSystem.recordLevelCompletion(
+        this.currentLevel.id,
+        this.gameState.elapsedLevelTime,
+        this.gameState.stability
       );
-      const nextId = this.currentLevelId + 1;
-      const hasNext = GG.CONFIG.PLAYABLE_LEVEL_IDS.includes(nextId);
-
-      this.ui.showVictory(def, this.elapsedLevelTime, this.stability, record, hasNext);
+      this.hud.showVictory(this.currentLevel, record, this.currentLevel.id === 5);
     }
 
     _triggerGameOver(reason) {
-      this.appState = 'gameover';
-      this.player.setOutcome('defeat');
-      this.audio.stopAmbience();
-      this.audio.playGameOver();
-      this.ui.showGameOver(reason);
+      this.input.clearAll();
+      if (this.player) this.player.setOutcome('defeat');
+      this.gameState.appState = 'gameover';
+      if (this.audio) this.audio.playDefeat();
+      this.hud.showGameOver(reason);
     }
 
-    destroy() {
-      if (this.rafId !== null) {
+    _executeInteraction(target) {
+      if (!target || !this.currentLevel) return;
+      const lv = this.currentLevel;
+
+      if (target.kind === 'splitter') {
+        const mode = this.interferometer.shiftSplitter(target.obj, this.player, this.audio, this.particles);
+        this._setNotice(`${target.id} set to ${mode.name}`);
+      } else if (target.kind === 'switch') {
+        const deg = this.interferometer.toggleSwitch(target.obj, lv, this.player, this.audio, this.particles);
+        if (deg !== null) this._setNotice(`${target.targetMirrorId} rotated to ${deg}°`);
+      } else if (target.kind === 'mirror') {
+        const deg = this.interferometer.rotateMirror(target.obj, lv, this.player, this.audio, this.particles, true);
+        this._setNotice(`${target.id} rotated to ${deg}°`);
+      } else if (target.kind === 'stabilizer') {
+        if (lv.stabilizerActivated) {
+          this._setNotice(`${target.obj.label} is already locked!`);
+        } else if (this.waveSolution && this.waveSolution.allCancelled) {
+          lv.stabilizerActivated = true;
+          if (lv.enginePulse) lv.enginePulse.locked = true;
+          this.gameState.exitUnlocked = true;
+          this.player.triggerActionAnim('interact', 0.36);
+          if (this.audio) this.audio.playStabilizerLock();
+          this.particles.spawnBurst(target.obj.x, target.obj.y, '#68E4E0', 18);
+          this._setNotice(`${target.obj.label} Locked! Exit Hatch Unlocked!`);
+        } else {
+          this.player.triggerActionAnim('interact', 0.25);
+          this._setNotice('Cancel all channels first before locking the Stabilizer!');
+        }
+      } else if (target.kind === 'exit') {
+        if (this.gameState.exitUnlocked) {
+          this._triggerVictory();
+        } else {
+          this._setNotice(target.prompt);
+        }
+      }
+    }
+
+    _handlePointerClicks() {
+      const clicks = this.input.consumeClicks();
+      if (!clicks.length || !this.currentLevel || !this.player) return;
+      const clickR = GG.CONFIG.PLAYER.clickInteractRadius;
+      const pc = this.player.getCenter();
+
+      for (const click of clicks) {
+        if (this.audio) this.audio.ensureContext();
+        const candidates = [];
+        this.currentLevel.splitters.forEach((o) => candidates.push({ kind: 'splitter', id: o.id, obj: o }));
+        this.currentLevel.switches.forEach((o) =>
+          candidates.push({ kind: 'switch', id: o.id, obj: o, targetMirrorId: o.targetMirrorId })
+        );
+        this.currentLevel.mirrors.forEach((o) => candidates.push({ kind: 'mirror', id: o.id, obj: o }));
+        if (this.currentLevel.stabilizer) {
+          candidates.push({
+            kind: 'stabilizer',
+            id: this.currentLevel.stabilizer.id,
+            obj: this.currentLevel.stabilizer,
+          });
+        }
+        if (this.currentLevel.exit) {
+          candidates.push({ kind: 'exit', id: 'exit', obj: this.currentLevel.exit });
+        }
+
+        let best = null;
+        let bestDist = 44;
+        for (const c of candidates) {
+          const clickDist = Math.hypot(click.x - c.obj.x, click.y - c.obj.y);
+          const playerDist = Math.hypot(pc.x - c.obj.x, pc.y - c.obj.y);
+          if (clickDist <= bestDist && playerDist <= clickR) {
+            bestDist = clickDist;
+            best = c;
+          }
+        }
+        if (best) {
+          this._executeInteraction(best);
+          break;
+        }
+      }
+    }
+
+    _setNotice(msg, sec = 2.6) {
+      this.gameState.transientNotice = msg;
+      this.gameState.transientNoticeTimer = sec;
+    }
+
+    _update(dt) {
+      if (this.gameState.appState === 'cinematic') {
+        if (this.input.wasPressed('Space') || this.input.wasPressed('Escape')) {
+          this._finishIntro();
+          return;
+        }
+        this.cinematic.update(dt);
+        return;
+      }
+
+      if (this.gameState.appState === 'paused') {
+        if (this.input.wasPressed('Escape') || this.input.wasPressed('KeyP')) {
+          this._resumeGame();
+        }
+        return;
+      }
+
+      if (this.gameState.appState !== 'playing' || !this.currentLevel || !this.player) {
+        this.particles.update(dt, this.globalTime);
+        return;
+      }
+
+      if (this.input.wasPressed('Escape') || this.input.wasPressed('KeyP')) {
+        this._pauseGame();
+        return;
+      }
+      if (this.input.wasPressed('KeyR')) {
+        this._launchLevel(this.currentLevel.id);
+        return;
+      }
+
+      const lv = this.currentLevel;
+      this.gameState.elapsedLevelTime += dt;
+      if (this.gameState.transientNoticeTimer > 0) {
+        this.gameState.transientNoticeTimer = Math.max(0, this.gameState.transientNoticeTimer - dt);
+      }
+
+      if (this.input.wasPressed('Space') || this.input.wasPressed('KeyC')) {
+        this.player.toggleCrouch();
+      }
+
+      this.player.update(dt, this.input, lv, this.audio);
+      this.interferometer.updateEnginePulse(lv, this.gameState.elapsedLevelTime, this.audio);
+      this.interferometer.updateVisualInterpolation(lv, dt);
+
+      lv.ballasts.forEach((b) => {
+        b.update(dt, this.audio, this.player);
+        if (b.checkPlayerHit(this.player)) {
+          this._triggerGameOver('Struck by a surging Cannon Ballast! Use Cover [Space] or Upper Catwalks.');
+        }
+      });
+      if (this.gameState.appState !== 'playing') return;
+
+      this.waveSolution = this.waveSolver.solve(lv);
+      const destabilized = this.gameState.updateStability(lv, this.waveSolution, dt);
+      if (destabilized) {
+        this._triggerGameOver('Chamber Structural Stability reached 0% from unchecked wave interference.');
+        return;
+      }
+
+      this.gameState.nearTarget = this.interferometer.findNearestInteractable(
+        lv,
+        this.player,
+        this.waveSolution,
+        this.gameState.exitUnlocked
+      );
+
+      if (this.input.wasPressed('KeyQ')) {
+        const sp = this.interferometer.findNearestSplitter(lv, this.player);
+        if (sp) {
+          this._executeInteraction({ kind: 'splitter', id: sp.id, obj: sp });
+          this.waveSolution = this.waveSolver.solve(lv);
+        }
+      }
+
+      if (this.input.wasPressed('KeyE') || this.input.wasPressed('Enter')) {
+        if (this.gameState.nearTarget && this.gameState.nearTarget.kind !== 'ladder') {
+          this._executeInteraction(this.gameState.nearTarget);
+          this.waveSolution = this.waveSolver.solve(lv);
+        }
+      }
+
+      this._handlePointerClicks();
+      this.particles.update(dt, this.globalTime);
+
+      const allowShake = this.saveSystem.data.gameplaySettings.screenShake !== false;
+      const clashShake = allowShake && this.waveSolution.anyClash ? 1.8 : 0;
+      const surgeShake =
+        allowShake && lv.ballasts.some((b) => b.state === 'surge') ? 1.4 : 0;
+      this.gameState.shakeAmount = Math.max(clashShake, surgeShake);
+
+      const tutorialHint =
+        lv.id === 1
+          ? this.gameState.computeTutorialStep(lv, this.player, this.waveSolution)
+          : null;
+      this.hud.updateHud(lv, this.player, this.waveSolution, this.gameState, tutorialHint);
+    }
+
+    _render() {
+      if (this.gameState.appState === 'cinematic') {
+        this.cinematic.render(this.renderer.ctx);
+        return;
+      }
+      if (
+        (this.gameState.appState === 'playing' ||
+          this.gameState.appState === 'paused' ||
+          this.gameState.appState === 'victory' ||
+          this.gameState.appState === 'gameover') &&
+        this.currentLevel &&
+        this.player &&
+        this.waveSolution
+      ) {
+        const tutorialHint =
+          this.currentLevel.id === 1 && this.saveSystem.data.gameplaySettings.showHints !== false
+            ? this.gameState.computeTutorialStep(this.currentLevel, this.player, this.waveSolution)
+            : null;
+        this.renderer.renderGameplay(
+          this.currentLevel,
+          this.player,
+          this.waveSolution,
+          this.gameState,
+          this.particles,
+          tutorialHint,
+          this.globalTime
+        );
+      } else {
+        this.renderer.renderMenuBackdrop(this.globalTime);
+      }
+    }
+
+    cleanup() {
+      if (this.rafId !== null && global.cancelAnimationFrame) {
         global.cancelAnimationFrame(this.rafId);
         this.rafId = null;
       }
-      this.cinematic.stop();
-      this.audio.cleanup();
-      this.input.destroy();
-      this.renderer.destroy();
+      if (this.input) this.input.destroy();
+      if (this.renderer) this.renderer.destroy();
+      if (this.audio) this.audio.cleanup();
+      global.removeEventListener('pagehide', this._onPageHide);
     }
   }
 
-  global.addEventListener('DOMContentLoaded', () => {
-    GG.game = new GameController();
+  document.addEventListener('DOMContentLoaded', () => {
+    const app = new GalleonInterferometerApp();
+    app.boot();
   });
-  global.addEventListener('pagehide', () => {
-    if (GG.game) GG.game.destroy();
-  });
+
+  GG.GalleonInterferometerApp = GalleonInterferometerApp;
 })(window);
