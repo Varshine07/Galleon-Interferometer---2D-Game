@@ -654,7 +654,7 @@
       ],
       solidObstacles: [
         { x: 34, y: 561, w: 26, h: 44, kind: 'crate', label: 'Port Ballast Stop' },
-        { x: 690, y: 379, w: 42, h: 46, kind: 'crate', label: 'Core Valve Crate' },
+        { x: 1142, y: 381, w: 26, h: 44, kind: 'crate', label: 'Starboard Valve Crate' },
       ],
       hideAlcoves: [
         { x: 525, y: 500, w: 80, h: 105, label: 'Core Lower Alcove' },
