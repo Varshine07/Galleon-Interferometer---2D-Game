@@ -4,15 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Galleon Interferometer – The Sunken Quest</title>
-  <link rel="stylesheet" href="styles/main.css" />
+  <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
   <div id="game-shell">
     <div id="stage-frame" aria-label="Galleon Interferometer Game Stage">
       <canvas id="game-canvas" width="1280" height="720"></canvas>
 
-      <!-- CINEMATIC OVERLAY -->
-      <div id="cinematic-overlay" class="overlay hidden" role="region" aria-label="Opening Cinematic">
+      <!-- CINEMATIC OPENING -->
+      <div id="cinematic-overlay" class="overlay hidden" role="region" aria-label="Cinematic Opening">
         <div class="cinematic-top-bar">
           <div class="cinematic-scene-tag" id="cinematic-scene-tag">SCENE I · THE LOST GALLEON</div>
           <button id="btn-skip-intro" class="brass-btn small-btn" type="button">Skip Intro ⏭</button>
@@ -44,19 +44,19 @@
           <p class="game-motto">“SILENCE IS SURVIVAL. PRECISION IS POWER.”</p>
 
           <nav class="menu-actions" aria-label="Main Navigation">
-            <button id="btn-play" class="brass-btn primary-btn" type="button">Play</button>
+            <button id="btn-new-game" class="brass-btn primary-btn" type="button">New Game</button>
+            <button id="btn-continue" class="brass-btn" type="button">Continue</button>
             <button id="btn-level-select" class="brass-btn" type="button">Level Selection</button>
-            <button id="btn-how-to-play" class="brass-btn" type="button">How to Play</button>
+            <button id="btn-controls" class="brass-btn" type="button">Controls &amp; Guide</button>
             <button id="btn-settings" class="brass-btn" type="button">Settings</button>
-            <button id="btn-credits" class="brass-btn" type="button">Credits</button>
             <div class="menu-subrow">
               <button id="btn-replay-intro" class="brass-btn small-btn" type="button">Replay Intro</button>
-              <button id="btn-exit" class="brass-btn small-btn" type="button">Exit</button>
+              <button id="btn-credits" class="brass-btn small-btn" type="button">Credits</button>
             </div>
           </nav>
 
           <div class="menu-footer-note" id="menu-progress-summary">
-            Chamber Progress: 0 / 2 Stabilized
+            Chamber Progress: 0 / 5 Stabilized
           </div>
         </div>
       </div>
@@ -66,7 +66,7 @@
         <div class="modal-card wide-card">
           <div class="modal-header">
             <h2>EXPEDITION CHAMBERS</h2>
-            <p class="modal-sub">Select an unlocked chamber inside the sunken galleon</p>
+            <p class="modal-sub">Restore each sunken chamber in sequence to unlock the Lost Core</p>
           </div>
           <div id="level-cards-grid" class="level-cards-grid"></div>
           <div class="modal-footer">
@@ -75,37 +75,37 @@
         </div>
       </div>
 
-      <!-- HOW TO PLAY -->
-      <div id="how-to-play-screen" class="overlay hidden" role="dialog" aria-label="How to Play">
+      <!-- CONTROLS & HOW TO PLAY -->
+      <div id="controls-screen" class="overlay hidden" role="dialog" aria-label="Controls and Guide">
         <div class="modal-card wide-card">
           <div class="modal-header">
             <h2>SALVAGER FIELD MANUAL</h2>
-            <p class="modal-sub">Master the rigging-ballast interferometer and evade moving hazards</p>
+            <p class="modal-sub">Master the Rigging-Ballast Interferometer and survive the wreck</p>
           </div>
           <div class="manual-grid">
             <div class="manual-section">
               <h3>Controls</h3>
               <ul class="key-list">
                 <li><kbd>A</kbd> / <kbd>D</kbd> — Move Left &amp; Right</li>
-                <li><kbd>W</kbd> / <kbd>S</kbd> — Climb Ladders / Move Vertically</li>
-                <li><kbd>E</kbd> — Interact with Switches &amp; Exit Hatch</li>
+                <li><kbd>W</kbd> / <kbd>S</kbd> — Climb Ladders Between Decks</li>
+                <li><kbd>E</kbd> — Interact (Switches, Mirrors, Splitters, Stabilizers, Exit)</li>
                 <li><kbd>Q</kbd> — Shift Selected Wave-Splitter</li>
-                <li><kbd>Click</kbd> — Select &amp; Toggle Nearby/Visible Machinery</li>
-                <li><kbd>Space</kbd> — Crouch &amp; Dim Lantern (Stealth / Hide)</li>
-                <li><kbd>R</kbd> — Instant Level Restart</li>
-                <li><kbd>Esc</kbd> — Pause Expedition</li>
+                <li><kbd>Mouse Click</kbd> — Select &amp; Operate Visible Machinery</li>
+                <li><kbd>Space</kbd> — Crouch &amp; Hide (Dim Lantern in Cover)</li>
+                <li><kbd>R</kbd> — Restart Current Level</li>
+                <li><kbd>Esc</kbd> — Pause / Back</li>
               </ul>
             </div>
             <div class="manual-section">
-              <h3>Interferometer Mechanics</h3>
-              <p><strong>1. Wave-Splitters:</strong> Divide an unstable cyan wave into two paths. Shift splitter modes (<kbd>Q</kbd>) to enable <em>Anti-Phase Split (0° vs 180°)</em>.</p>
-              <p><strong>2. Rotating Mirrors:</strong> Each brass switch rotates its linked mirror by exactly <strong>45°</strong>, redirecting waves along perpendicular or straight glass conduits.</p>
-              <p><strong>3. Wave Cancellation:</strong> Route equal-amplitude, opposite-phase waves (0° and 180°) into the same Interference Chamber to cancel destructive ripples to <strong>0%</strong>.</p>
-              <p><strong>4. Cannon Ballast &amp; Stealth:</strong> Heavy cannon carriages surge along iron rails after an amber/red warning. Press <kbd>Space</kbd> inside cargo alcoves or shadow zones to hide and dim your lantern.</p>
+              <h3>Interferometer Systems</h3>
+              <p><strong>Wave-Splitters:</strong> Divide an incoming wave into two paths. Press <kbd>Q</kbd> to toggle between Bypass, In-Phase (0°/0°), and Anti-Phase (0°/180°).</p>
+              <p><strong>Rotating Mirrors:</strong> Each switch (or direct mirror activation) rotates its mirror by exactly <strong>45°</strong>, redirecting wave travel.</p>
+              <p><strong>Phase Cancellation:</strong> Route equal-amplitude opposing phases (0° &amp; 180°) into each target channel to reduce residual ripples to <strong>0%</strong>.</p>
+              <p><strong>Cannon Ballast &amp; Stealth:</strong> Heavy cannon carriages surge along rails after an amber warning. Crouch with <kbd>Space</kbd> inside <em>COVER</em> alcoves to hide safely.</p>
             </div>
           </div>
           <div class="modal-footer">
-            <button id="btn-manual-back" class="brass-btn" type="button">Close Manual</button>
+            <button id="btn-controls-back" class="brass-btn" type="button">Close</button>
           </div>
         </div>
       </div>
@@ -115,7 +115,7 @@
         <div class="modal-card">
           <div class="modal-header">
             <h2>VESSEL SETTINGS</h2>
-            <p class="modal-sub">Audio hydrophones &amp; salvager assistance</p>
+            <p class="modal-sub">Sound effects &amp; salvager assistance</p>
           </div>
           <div class="settings-list">
             <label class="setting-row" for="setting-sfx-volume">
@@ -130,16 +130,16 @@
               <input id="setting-mute" type="checkbox" />
             </label>
             <label class="setting-row" for="setting-hints">
-              <span>Show Interactive Hints &amp; Tutorial</span>
+              <span>Show Tutorial &amp; Objective Guidance</span>
               <input id="setting-hints" type="checkbox" checked />
             </label>
             <label class="setting-row" for="setting-shake">
-              <span>Camera Impact &amp; Rumble Shake</span>
+              <span>Camera Impact &amp; Engine Shake</span>
               <input id="setting-shake" type="checkbox" checked />
             </label>
           </div>
           <div class="modal-footer space-between">
-            <button id="btn-reset-progress" class="brass-btn danger-btn small-btn" type="button">Reset Saved Progress</button>
+            <button id="btn-reset-progress" class="brass-btn danger-btn small-btn" type="button">Reset Progress</button>
             <button id="btn-test-sfx" class="brass-btn small-btn" type="button">Test SFX</button>
             <button id="btn-settings-back" class="brass-btn" type="button">Save &amp; Return</button>
           </div>
@@ -154,11 +154,10 @@
             <p class="modal-sub">Galleon Interferometer – The Sunken Quest</p>
           </div>
           <div class="credits-body">
-            <p><strong>Design &amp; Engineering:</strong> Vanilla HTML5, CSS3, JavaScript &amp; Canvas 2D</p>
-            <p><strong>Audio Synthesis:</strong> Real-time Web Audio API Procedural Soundscape</p>
-            <p><strong>Core System:</strong> Real-Time Ray-Routed Rigging-Ballast Phase Interferometer</p>
-            <p><strong>Chapters Available:</strong> All 5 Chambers — The Silent Hold, The Twin Channels, The Engine Chamber, The Depth Junction &amp; The Lost Core</p>
-            <p class="credits-note">Complete each chamber to restore the sunken galleon's lost interferometer.</p>
+            <p><strong>Technology:</strong> HTML5, CSS3, Vanilla JavaScript &amp; HTML5 Canvas 2D</p>
+            <p><strong>Wave Physics:</strong> Deterministic Ray-Routed Phasor Interference Engine</p>
+            <p><strong>Audio Engine:</strong> Real-Time Procedural Web Audio API Sound Effects</p>
+            <p><strong>Five Chambers:</strong> The Silent Hold, The Twin Channels, The Engine Chamber, The Depth Junction &amp; The Lost Core</p>
           </div>
           <div class="modal-footer">
             <button id="btn-credits-back" class="brass-btn" type="button">Back to Menu</button>
@@ -166,7 +165,7 @@
         </div>
       </div>
 
-      <!-- LEVEL INTRO BRIEFING -->
+      <!-- LEVEL BRIEFING -->
       <div id="level-intro-screen" class="overlay hidden" role="dialog" aria-label="Chamber Briefing">
         <div class="modal-card briefing-card">
           <div class="briefing-badge" id="briefing-badge">CHAMBER I</div>
@@ -204,7 +203,7 @@
               <span>BALLAST ALERT</span>
               <span class="alert-dot" id="hud-alert-dot"></span>
             </div>
-            <div class="hud-alert-text" id="hud-alert-text">PATROLLING</div>
+            <div class="hud-alert-text" id="hud-alert-text">PATROLLING (SAFE)</div>
           </div>
 
           <div class="hud-top-buttons">
@@ -215,11 +214,11 @@
 
         <div class="hud-telemetry" id="hud-telemetry">
           <div class="telemetry-card" id="hud-channels-readout">Channel A: 100%</div>
-          <div class="telemetry-card hidden" id="hud-pulse-readout">Pulse: 0°</div>
-          <div class="telemetry-card" id="hud-splitter-readout">Splitter S1: Bypass</div>
-          <div class="telemetry-card" id="hud-mirrors-readout">M1: 0° · M2: 0°</div>
-          <div class="telemetry-card stealth-card" id="hud-stealth-readout">Stealth: Upright</div>
-          <div class="telemetry-card" id="hud-timer-readout">Time: 0.0s</div>
+          <div class="telemetry-card hidden" id="hud-pulse-readout">Engine Pulse: +0°</div>
+          <div class="telemetry-card" id="hud-splitter-readout">S1: BYPASS</div>
+          <div class="telemetry-card" id="hud-mirrors-readout">M1: 45° · M2: 45°</div>
+          <div class="telemetry-card stealth-card" id="hud-player-status">Status: Upright</div>
+          <div class="telemetry-card" id="hud-timer-readout">Solved: 0/1 · 0.0s</div>
         </div>
 
         <div class="hud-tutorial-banner hidden" id="hud-tutorial-banner">
@@ -241,7 +240,7 @@
         </div>
       </div>
 
-      <!-- PAUSE SCREEN -->
+      <!-- PAUSE MENU -->
       <div id="pause-screen" class="overlay hidden" role="dialog" aria-label="Game Paused">
         <div class="modal-card compact-card">
           <div class="modal-header">
@@ -251,49 +250,37 @@
           <div class="menu-actions">
             <button id="btn-pause-resume" class="brass-btn primary-btn" type="button">Resume</button>
             <button id="btn-pause-restart" class="brass-btn" type="button">Restart Level</button>
+            <button id="btn-pause-controls" class="brass-btn" type="button">Controls</button>
             <button id="btn-pause-settings" class="brass-btn" type="button">Settings</button>
             <button id="btn-pause-menu" class="brass-btn" type="button">Main Menu</button>
           </div>
         </div>
       </div>
 
-      <!-- LEVEL COMPLETED SCREEN -->
+      <!-- VICTORY / FINAL ENDING SCREEN -->
       <div id="victory-screen" class="overlay hidden" role="dialog" aria-label="Chamber Stabilized">
         <div class="modal-card compact-card victory-card">
-          <div class="briefing-badge cyan-badge">INTERFEROMETER STABILIZED</div>
+          <div class="briefing-badge cyan-badge" id="victory-badge">INTERFEROMETER STABILIZED</div>
           <h2 id="victory-title">Level 1 – The Silent Hold</h2>
-          <p class="victory-message" id="victory-message">Destructive ripples neutralized. Chamber exit secured.</p>
+          <p class="victory-message" id="victory-message">Destructive ripples neutralized.</p>
           <div class="result-stats" id="victory-stats"></div>
           <div class="menu-actions">
-            <button id="btn-victory-continue" class="brass-btn primary-btn" type="button">Continue</button>
-            <button id="btn-victory-replay" class="brass-btn" type="button">Replay Chamber</button>
+            <button id="btn-victory-next" class="brass-btn primary-btn" type="button">Next Level</button>
+            <button id="btn-victory-replay" class="brass-btn" type="button">Replay Level</button>
             <button id="btn-victory-menu" class="brass-btn small-btn" type="button">Main Menu</button>
           </div>
         </div>
       </div>
 
-      <!-- GAME OVER SCREEN -->
+      <!-- DEFEAT SCREEN -->
       <div id="gameover-screen" class="overlay hidden" role="dialog" aria-label="Mission Failed">
         <div class="modal-card compact-card danger-card">
           <div class="briefing-badge red-badge">HULL BREACH ALERT</div>
           <h2>SALVAGE ABORTED</h2>
-          <p class="victory-message" id="gameover-reason">Struck by shifting cannon ballast.</p>
+          <p class="victory-message" id="gameover-reason">Struck by surging cannon ballast.</p>
           <div class="menu-actions">
-            <button id="btn-gameover-restart" class="brass-btn primary-btn" type="button">Instant Restart (R)</button>
+            <button id="btn-gameover-restart" class="brass-btn primary-btn" type="button">Restart Level (R)</button>
             <button id="btn-gameover-menu" class="brass-btn" type="button">Main Menu</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- EXIT / CONFIRM MODAL -->
-      <div id="exit-modal" class="overlay hidden" role="dialog" aria-label="Exit Expedition">
-        <div class="modal-card compact-card">
-          <div class="modal-header">
-            <h2>RETURN TO SURFACE</h2>
-            <p class="modal-sub" id="exit-modal-text">Your progress is automatically saved in local storage. You may safely close this browser tab.</p>
-          </div>
-          <div class="modal-footer">
-            <button id="btn-exit-stay" class="brass-btn primary-btn" type="button">Stay in Game</button>
           </div>
         </div>
       </div>
@@ -302,20 +289,20 @@
 
   <script defer src="js/config.js"></script>
   <script defer src="js/gameState.js"></script>
-  <script defer src="js/collision.js"></script>
-  <script defer src="js/saveManager.js"></script>
+  <script defer src="js/saveSystem.js"></script>
   <script defer src="js/assetLoader.js"></script>
-  <script defer src="js/audioManager.js"></script>
-  <script defer src="js/artwork.js"></script>
-  <script defer src="js/wavePhysics.js"></script>
-  <script defer src="js/interferometer.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/collision.js"></script>
+  <script defer src="js/input.js"></script>
   <script defer src="js/player.js"></script>
   <script defer src="js/hazards.js"></script>
-  <script defer src="js/levels.js"></script>
+  <script defer src="js/waveSystem.js"></script>
+  <script defer src="js/interferometer.js"></script>
+  <script defer src="js/levelManager.js"></script>
+  <script defer src="js/artwork.js"></script>
   <script defer src="js/cinematic.js"></script>
   <script defer src="js/renderer.js"></script>
-  <script defer src="js/inputManager.js"></script>
-  <script defer src="js/uiManager.js"></script>
+  <script defer src="js/hud.js"></script>
   <script defer src="js/main.js"></script>
 </body>
 </html>

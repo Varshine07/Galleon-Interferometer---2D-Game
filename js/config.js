@@ -1,6 +1,6 @@
 /**
  * config.js
- * Central palette, dimensions, physics, and gameplay constants.
+ * Central palette, logical 1280x720 dimensions, physics constants, and playable level IDs.
  */
 (function (global) {
   'use strict';
@@ -10,7 +10,7 @@
   GG.CONFIG = {
     WIDTH: 1280,
     HEIGHT: 720,
-    VERSION: '2.0.0',
+    VERSION: '3.0.0',
     PLAYABLE_LEVEL_IDS: [1, 2, 3, 4, 5],
 
     PALETTE: {
@@ -27,19 +27,19 @@
     },
 
     PLAYER: {
-      walkSpeed: 235,
-      crouchSpeed: 125,
-      climbSpeed: 175,
+      walkSpeed: 240,
+      crouchSpeed: 130,
+      climbSpeed: 185,
       width: 34,
       standHeight: 68,
       crouchHeight: 42,
-      interactRadius: 74,
-      clickInteractRadius: 120,
+      interactRadius: 76,
+      clickInteractRadius: 135,
     },
 
     WAVE: {
-      cancellationThreshold: 0.08, // Residual amplitude below 0.08 counts as cancelled
-      stabilizeHoldSeconds: 0.45,
+      cancellationThreshold: 0.08,
+      stabilizeHoldSeconds: 0.4,
       maxBounces: 12,
     },
   };
