@@ -1,6 +1,6 @@
 /**
  * gameState.js
- * Centralized game-state container, stability meter updates, and Level 1 tutorial flow.
+ * Centralized game-state manager, stability calculations, and Level 1 interactive tutorial flow.
  */
 (function (global) {
   'use strict';
@@ -90,17 +90,17 @@
       this.maxTutorialStep = Math.max(this.maxTutorialStep, step);
 
       const messages = {
-        1: 'Welcome, Salvager. Use [A] / [D] to walk right into the cargo hold.',
+        1: 'Welcome, Salvager. Press [A] / [D] to walk right into the cargo hold.',
         2: 'Ahead is the Wave Emitter firing an unstable cyan ripple down the channel.',
         3: 'Approach Wave-Splitter S1 at the brass prism stand.',
-        4: 'Press [Q] (or click S1) to shift Splitter S1 and divide the beam into two paths.',
-        5: 'Step right to Switch SW1 to control overhead Mirror M1.',
-        6: 'Press [E] at SW1: each toggle rotates M1 by exactly 45°. Rotate M1 to 135°.',
-        7: 'Watch the upper cyan wave bounce right into Channel A! Finish aligning M1 to 135°.',
-        8: 'Now shift S1 ([Q]) to ANTI-PHASE (0° / 180°) so the two wave arms have opposite phases.',
-        9: 'Danger ahead! Watch the Cannon Ballast rail—press [Space] inside COVER to hide during red surges.',
-        10: 'Time your move to Switch SW2 and press [E] until Mirror M2 reaches 135°.',
-        11: 'Opposing phases (0° + 180°) cancelled the ripple to 0%! The Exit Hatch is open.',
+        4: 'Press [Q] (or click S1) to shift Splitter S1 and split the wave into two paths.',
+        5: 'Walk right to Switch SW1 to control overhead Mirror M1.',
+        6: 'Press [E] at SW1: each toggle rotates M1 by exactly 45°. Align M1 to 135°.',
+        7: 'Observe the upper wave travel into Channel A! Rotate M1 to 135°.',
+        8: 'Shift S1 ([Q]) to ANTI-PHASE (0° / 180°) so both wave arms oppose each other.',
+        9: 'Watch the Cannon Ballast rail ahead! Press [Space] inside COVER to hide during red surges.',
+        10: 'Approach Switch SW2 (or Mirror M2) and press [E] until M2 reaches 135°.',
+        11: 'Opposing phases (0° + 180°) cancelled the ripple to 0%! The Exit Hatch is unlocked.',
         12: 'Walk right to the glowing Exit Hatch and press [E] to complete The Silent Hold!',
       };
 
